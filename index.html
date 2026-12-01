@@ -961,14 +961,14 @@
                     id: 'shift_' + now,
                     label: 'Dia ' + d.toLocaleDateString('pt-BR'),
                     openedAt: now,
-                    status: 'OPEN'
+                    status: 'OPEN' // 'OPEN' | 'CLOSED'
                 };
             }
 
             let currentRoomCode = 'MARE01';
             let teamMembers = DEFAULT_TEAM.slice();
             let activeMemberId = 'member_alex';
-            let viewScope = 'ALL';
+            let viewScope = 'ALL'; // 'ALL' | 'MINE'
             let currentShift = buildDefaultShift();
             let closedShifts = [];
             let selectedProduct = 'COLAR';
@@ -1663,13 +1663,13 @@
                             '</div>' +
                         '</div>' +
                         '<div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-stone-100 text-[10px] font-bold">' +
-                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', \'canViewAll\')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canViewAll ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
+                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', 'canViewAll')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canViewAll ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
                                 (m.canViewAll ? 'Vê Todos' : 'Só Próprias') +
                             '</button>' +
-                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', \'canDeleteSales\')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canDeleteSales ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
+                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', 'canDeleteSales')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canDeleteSales ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
                                 (m.canDeleteSales ? 'Pode Excluir' : 'Sem Excluir') +
                             '</button>' +
-                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', \'canCloseCash\')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canCloseCash ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
+                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', 'canCloseCash')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canCloseCash ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
                                 (m.canCloseCash ? 'Fecha Dia' : 'Sem Caixa') +
                             '</button>' +
                         '</div>' +
@@ -2184,7 +2184,7 @@
                         return ts >= sevenDaysAgo;
                     }
                     if (period === 'WEEKEND') {
-                        const day = new Date(ts).getDay();
+                        const day = new Date(ts).getDay(); // 0 = Dom, 6 = Sab
                         return day === 0 || day === 6;
                     }
                     return true;
@@ -2343,10 +2343,8 @@
                 const rows = sales.map(function(s) {
                     return [
                         '"' + formatDateTimePt(s.createdAt) + '"',
-                        '"' + String(s.shiftLabel || currentShift.label || '').replace(/"/g, '""') + '"',
-                        '"' + String(s.seller || '').replace(/"/g, '""') + '"',
-                        '"' + String(s.product || '').replace(/"/g, '""') + '"',
-                        '"' + String(s.paymentMethod || '').replace(/"/g, '""') + '"',
+                        '"' + String(s.shiftLabel || currentShift.label || '').replace(/"/g, '""') + '"',\n                        '"' + String(s.seller || '').replace(/"/g, '""') + '"',
+                        '"' + String(s.product || '').replace(/"/g, '""') + '"',\n                        '"' + String(s.paymentMethod || '').replace(/"/g, '""') + '"',
                         Number(s.quantity) || 1,
                         Number(s.unitPrice || 0).toFixed(2).replace('.', ','),
                         Number(s.totalPrice || 0).toFixed(2).replace('.', ',')
@@ -2367,51 +2365,10 @@
 
             function escapeHtml(str) {
                 return String(str || '')
-                    .replace(/&/g, "&")
-                    .replace(/</g, "<")
-                    .replace(/>/g, ">")
-                    .replace(/"/g, """)
-                    .replace(/'/g, "'");
-            }
-
-            function renderSalesList(sales) {
-                const listEl = document.getElementById('salesList');
-                const member = getActiveMember();
-                if (!sales || sales.length === 0) {
-                    const emptyText = viewScope === 'MINE'
-                        ? 'Nenhuma venda registrada para ' + member.name + ' neste turno.'
-                        : 'Nenhuma venda registrada neste turno ainda.';
-                    listEl.innerHTML =
-                        '<div class="text-center py-9 px-4 bg-white rounded-3xl border border-dashed border-stone-300">' +
-                            '<div class="w-11 h-11 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto mb-2.5">' +
-                                '<i data-lucide="shopping-bag" class="w-5 h-5"></i>' +
-                            '</div>' +
-                            '<p class="text-sm font-bold text-stone-700">' + escapeHtml(emptyText) + '</p>' +
-                            '<p class="text-xs text-stone-400 mt-1">Selecione um produto acima para lançar uma venda.</p>' +
-                        '</div>';
-                    renderIconsSafe();
-                    return;
-                }
-
-                listEl.innerHTML = sales.map(function(sale) {
-                    const dateObj = sale.createdAt ? new Date(sale.createdAt) : new Date();
-                    const timeStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                    const method = (sale.paymentMethod || 'PIX').toUpperCase();
-                    const isCash = method === 'DINHEIRO';
-
-                    const payTag = isCash
-                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Dinheiro</span>'
-                        : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-mare-100 text-mare-800">' + escapeHtml(method) + '</span>';
-
-                    const unitHint = (Number(sale.quantity) || 1) > 1
-                        ? '<span class="text-[10px] text-stone-400 block">' + formatCurrency(sale.unitPrice) + ' un.</span>'
-                        : '';
-
-                    const safeId = String(sale.id || '').replace(/'/g, '');
-                    const safeProd = escapeHtml(String(sale.product || '').replace(/\\/g, ''));
-
-                    const deleteBtnHtml = member.canDeleteSales
-                        ? '<button type="button" onclick="window.confirmDeleteSale(\'' + safeId + '\', \'' + safeProd + '\')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">' +
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")\n                    .replace(/'/g, "&#039;");\n            }\n\n            function renderSalesList(sales) {\n                const listEl = document.getElementById('salesList');\n                const member = getActiveMember();\n                if (!sales || sales.length === 0) {\n                    const emptyText = viewScope === 'MINE'\n                        ? 'Nenhuma venda registrada para ' + member.name + ' neste turno.'\n                        : 'Nenhuma venda registrada neste turno ainda.';\n                    listEl.innerHTML =\n                        '<div class="text-center py-9 px-4 bg-white rounded-3xl border border-dashed border-stone-300">' +\n                            '<div class="w-11 h-11 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto mb-2.5">' +\n                                '<i data-lucide="shopping-bag" class="w-5 h-5"></i>' +\n                            '</div>' +\n                            '<p class="text-sm font-bold text-stone-700">' + escapeHtml(emptyText) + '</p>' +\n                            '<p class="text-xs text-stone-400 mt-1">Selecione um produto acima para lançar uma venda.</p>' +\n                        '</div>';\n                    renderIconsSafe();\n                    return;\n                }\n\n                listEl.innerHTML = sales.map(function(sale) {\n                    const dateObj = sale.createdAt ? new Date(sale.createdAt) : new Date();\n                    const timeStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });\n                    const method = (sale.paymentMethod || 'PIX').toUpperCase();\n                    const isCash = method === 'DINHEIRO';\n\n                    const payTag = isCash\n                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Dinheiro</span>'\n                        : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-mare-100 text-mare-800">' + escapeHtml(method) + '</span>';\n\n                    const unitHint = (Number(sale.quantity) || 1) > 1\n                        ? '<span class="text-[10px] text-stone-400 block">' + formatCurrency(sale.unitPrice) + ' un.</span>'\n                        : '';\n\n                    const deleteBtnHtml = member.canDeleteSales\n                        ? '<button type="button" onclick="window.confirmDeleteSale(\'' + String(sale.id || '').replace(/'/g, '') + '\', \'' + escapeHtml(String(sale.product || '').replace(/\\/g, '')) + '\')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">' +
                             '<i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>' +
                           '</button>'
                         : '';
