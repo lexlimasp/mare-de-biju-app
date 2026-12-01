@@ -4,53 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Maré de Biju | Controle de Vendas</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        mare: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            200: '#bae6fd',
-                            500: '#0284c7',
-                            600: '#0369a1',
-                            700: '#075985',
-                            800: '#0c4a6e',
-                            900: '#082f49',
-                            950: '#051e30',
+        if (window.tailwind) {
+            window.tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            serif: ['Playfair Display', 'serif'],
                         },
-                        gold: {
-                            50: '#fbf8f1',
-                            100: '#f5eedc',
-                            200: '#ebdcb8',
-                            300: '#dec38a',
-                            400: '#d0a75b',
-                            500: '#c58f3b',
-                            600: '#b37630',
-                            700: '#955b29',
-                        },
-                        sand: {
-                            50: '#fbfaf7',
-                            100: '#f4f1ea',
-                            200: '#e8e1d5',
+                        colors: {
+                            mare: {
+                                50: '#f0f9ff',
+                                100: '#e0f2fe',
+                                200: '#bae6fd',
+                                500: '#0284c7',
+                                600: '#0369a1',
+                                700: '#075985',
+                                800: '#0c4a6e',
+                                900: '#082f49',
+                                950: '#051e30',
+                            },
+                            gold: {
+                                50: '#fbf8f1',
+                                100: '#f5eedc',
+                                200: '#ebdcb8',
+                                300: '#dec38a',
+                                400: '#d0a75b',
+                                500: '#c58f3b',
+                                600: '#b37630',
+                                700: '#955b29',
+                            },
+                            sand: {
+                                50: '#fbfaf7',
+                                100: '#f4f1ea',
+                                200: '#e8e1d5',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
 
@@ -58,6 +57,11 @@
         body {
             -webkit-tap-highlight-color: transparent;
             background-color: #ece6dc;
+            touch-action: manipulation;
+        }
+        button {
+            cursor: pointer;
+            touch-action: manipulation;
         }
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -81,7 +85,6 @@
 </head>
 <body class="text-stone-800 antialiased min-h-screen flex justify-center">
 
-    <!-- Container Mobile-First -->
     <div class="w-full max-w-md bg-sand-50 min-h-screen shadow-2xl flex flex-col relative overflow-x-hidden">
 
         <!-- Cabeçalho -->
@@ -90,7 +93,7 @@
             <div class="absolute -left-10 bottom-0 w-36 h-36 bg-sky-400/10 rounded-full blur-2xl pointer-events-none"></div>
 
             <!-- Linha Superior: Marca + Sala + Config -->
-            <div class="flex items-center justify-between gap-2 mb-3.5 relative">
+            <div class="flex items-center justify-between gap-2 mb-3.5 relative z-10">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-md text-mare-950 shrink-0">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -109,39 +112,47 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openFirebaseModal()" title="Configurar sincronização"
+                    <button type="button" id="btnOpenCloud" onclick="window.openFirebaseModal()" title="Configurar sincronização"
                         class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 transition border border-white/15 backdrop-blur-sm text-sky-100">
-                        <i data-lucide="cloud" class="w-4 h-4"></i>
+                        <i data-lucide="cloud" class="w-4 h-4 pointer-events-none"></i>
                     </button>
 
-                    <button type="button" onclick="openRoomModal()"
+                    <button type="button" id="btnOpenRoom" onclick="window.openRoomModal()"
                         class="flex items-center gap-1.5 bg-white/10 hover:bg-white/15 active:scale-95 transition border border-white/15 backdrop-blur-sm px-3 py-2 rounded-2xl text-xs font-medium">
-                        <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                        <div class="text-left">
+                        <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 pointer-events-none"></span>
+                        <div class="text-left pointer-events-none">
                             <span id="syncModeLabel" class="text-[9px] text-sky-200 uppercase block leading-none">Local</span>
-                            <span id="headerRoomCode" class="font-extrabold text-gold-300 tracking-wider">...</span>
+                            <span id="headerRoomCode" class="font-extrabold text-gold-300 tracking-wider">MARE01</span>
                         </div>
-                        <i data-lucide="users" class="w-4 h-4 text-gold-300"></i>
+                        <i data-lucide="users" class="w-4 h-4 text-gold-300 pointer-events-none"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Seletor de Perfil: Gestor vs Vendedor -->
-            <div class="bg-mare-950/75 p-1 rounded-2xl border border-white/10 grid grid-cols-2 gap-1 mb-3.5 relative">
-                <button type="button" id="roleBtnGestor" onclick="setRoleMode('GESTOR')"
+            <div id="roleSelectorBox" class="bg-mare-950/75 p-1 rounded-2xl border border-white/10 grid grid-cols-2 gap-1 mb-3.5 relative z-10">
+                <button type="button" id="roleBtnGestor" onclick="window.setRoleMode('GESTOR')"
                     class="py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-white text-mare-950 shadow-sm transition">
-                    <i data-lucide="shield" class="w-3.5 h-3.5 text-mare-700"></i>
-                    <span>Modo Gestor</span>
+                    <i data-lucide="shield" class="w-3.5 h-3.5 text-mare-700 pointer-events-none"></i>
+                    <span class="pointer-events-none">Modo Gestor</span>
                 </button>
-                <button type="button" id="roleBtnVendedor" onclick="setRoleMode('VENDEDOR')"
+                <button type="button" id="roleBtnVendedor" onclick="window.setRoleMode('VENDEDOR')"
                     class="py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition">
-                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
-                    <span>Modo Vendedor</span>
+                    <i data-lucide="user" class="w-3.5 h-3.5 pointer-events-none"></i>
+                    <span class="pointer-events-none">Modo Vendedor</span>
                 </button>
             </div>
 
-            <!-- Card Principal de Resumo (Adapta-se a Gestor ou Vendedor) -->
-            <div class="bg-gradient-to-br from-gold-500 via-gold-600 to-amber-700 rounded-2xl p-4 shadow-lg text-white relative overflow-hidden border border-gold-300/30">
+            <!-- Indicador de Perfil Travado via Link -->
+            <div id="lockedRoleBanner" class="hidden bg-mare-950/80 border border-gold-400/35 rounded-2xl px-3 py-2 mb-3.5 flex items-center justify-between text-[11px] text-gold-200 relative z-10">
+                <span class="flex items-center gap-1.5 font-semibold">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i>
+                    <span>Acesso travado: <strong id="lockedRoleText" class="text-white"></strong></span>
+                </span>
+            </div>
+
+            <!-- Card Principal de Resumo -->
+            <div class="bg-gradient-to-br from-gold-500 via-gold-600 to-amber-700 rounded-2xl p-4 shadow-lg text-white relative overflow-hidden border border-gold-300/30 z-10">
                 <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/15 rounded-full blur-xl pointer-events-none"></div>
 
                 <div class="flex justify-between items-start gap-2">
@@ -194,17 +205,17 @@
                 </div>
             </div>
 
-            <!-- Navegação de Abas (Fechamento oculto no Modo Vendedor) -->
-            <div id="tabsContainer" class="grid grid-cols-2 gap-2 mt-4 bg-mare-950/70 p-1 rounded-2xl border border-white/10">
-                <button type="button" id="tabBtnVendas" onclick="switchTab('vendas')"
+            <!-- Navegação de Abas -->
+            <div id="tabsContainer" class="grid grid-cols-2 gap-2 mt-4 bg-mare-950/70 p-1 rounded-2xl border border-white/10 relative z-10">
+                <button type="button" id="tabBtnVendas" onclick="window.switchTab('vendas')"
                     class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition">
-                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                    <span>Lançar Vendas</span>
+                    <i data-lucide="shopping-bag" class="w-4 h-4 pointer-events-none"></i>
+                    <span class="pointer-events-none">Lançar Vendas</span>
                 </button>
-                <button type="button" id="tabBtnFechamento" onclick="switchTab('fechamento')"
+                <button type="button" id="tabBtnFechamento" onclick="window.switchTab('fechamento')"
                     class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition">
-                    <i data-lucide="calculator" class="w-4 h-4"></i>
-                    <span>Fechamento Caixa</span>
+                    <i data-lucide="calculator" class="w-4 h-4 pointer-events-none"></i>
+                    <span class="pointer-events-none">Fechamento Caixa</span>
                 </button>
             </div>
         </header>
@@ -228,13 +239,13 @@
                                 <label id="sellerLabel" for="sellerNameInput" class="text-[10px] font-bold text-stone-400 uppercase block leading-none mb-1">
                                     Nome do Vendedor
                                 </label>
-                                <input type="text" id="sellerNameInput" placeholder="Ex: Lucas" maxlength="24"
+                                <input type="text" id="sellerNameInput" placeholder="Ex: Alex" maxlength="24"
                                     class="w-full text-sm font-bold text-stone-800 bg-transparent focus:outline-none placeholder:text-stone-300">
                             </div>
                         </div>
-                        <button type="button" onclick="openRoomModal()" class="text-xs font-bold text-mare-800 bg-mare-50 hover:bg-mare-100 border border-mare-200 px-3 py-2 rounded-xl transition shrink-0 flex items-center gap-1">
-                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                            <span>Sala</span>
+                        <button type="button" onclick="window.openRoomModal()" class="text-xs font-bold text-mare-800 bg-mare-50 hover:bg-mare-100 border border-mare-200 px-3 py-2 rounded-xl transition shrink-0 flex items-center gap-1">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            <span class="pointer-events-none">Sala</span>
                         </button>
                     </div>
                     <p id="sellerScopeNotice" class="hidden text-[11px] font-semibold text-mare-800 bg-mare-50 border border-mare-100 rounded-xl px-3 py-2">
@@ -252,42 +263,42 @@
                         <span class="text-[11px] text-stone-400 font-medium">Toque no item</span>
                     </div>
 
-                    <!-- Grid dos Produtos: Colar, Colar de Búzio, Pulseira, Tornozeleira, Tornozeleira Pano, Outro -->
+                    <!-- Grid dos Produtos -->
                     <div class="grid grid-cols-2 gap-2" id="productSelector">
-                        <button type="button" data-product="COLAR" onclick="selectProduct('COLAR')"
+                        <button type="button" data-product="COLAR" onclick="window.selectProduct('COLAR')"
                             class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-gold-500 bg-gold-50 text-gold-900 transition active:scale-95">
-                            <i data-lucide="gem" class="w-5 h-5 mb-1 text-gold-600"></i>
-                            <span class="font-extrabold text-xs tracking-wide">COLAR</span>
+                            <i data-lucide="gem" class="w-5 h-5 mb-1 text-gold-600 pointer-events-none"></i>
+                            <span class="font-extrabold text-xs tracking-wide pointer-events-none">COLAR</span>
                         </button>
 
-                        <button type="button" data-product="COLAR DE BÚZIO" onclick="selectProduct('COLAR DE BÚZIO')"
+                        <button type="button" data-product="COLAR DE BÚZIO" onclick="window.selectProduct('COLAR DE BÚZIO')"
                             class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
-                            <i data-lucide="shell" class="w-5 h-5 mb-1 text-stone-500"></i>
-                            <span class="font-extrabold text-xs tracking-wide text-center leading-tight">COLAR DE BÚZIO</span>
+                            <i data-lucide="shell" class="w-5 h-5 mb-1 text-stone-500 pointer-events-none"></i>
+                            <span class="font-extrabold text-xs tracking-wide text-center leading-tight pointer-events-none">COLAR DE BÚZIO</span>
                         </button>
 
-                        <button type="button" data-product="PULSEIRA" onclick="selectProduct('PULSEIRA')"
+                        <button type="button" data-product="PULSEIRA" onclick="window.selectProduct('PULSEIRA')"
                             class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
-                            <i data-lucide="circle-dot" class="w-5 h-5 mb-1 text-stone-500"></i>
-                            <span class="font-extrabold text-xs tracking-wide">PULSEIRA</span>
+                            <i data-lucide="circle-dot" class="w-5 h-5 mb-1 text-stone-500 pointer-events-none"></i>
+                            <span class="font-extrabold text-xs tracking-wide pointer-events-none">PULSEIRA</span>
                         </button>
 
-                        <button type="button" data-product="TORNOZELEIRA" onclick="selectProduct('TORNOZELEIRA')"
+                        <button type="button" data-product="TORNOZELEIRA" onclick="window.selectProduct('TORNOZELEIRA')"
                             class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
-                            <i data-lucide="link-2" class="w-5 h-5 mb-1 text-stone-500"></i>
-                            <span class="font-extrabold text-xs tracking-wide">TORNOZELEIRA</span>
+                            <i data-lucide="link-2" class="w-5 h-5 mb-1 text-stone-500 pointer-events-none"></i>
+                            <span class="font-extrabold text-xs tracking-wide pointer-events-none">TORNOZELEIRA</span>
                         </button>
 
-                        <button type="button" data-product="TORNOZELEIRA PANO" onclick="selectProduct('TORNOZELEIRA PANO')"
+                        <button type="button" data-product="TORNOZELEIRA PANO" onclick="window.selectProduct('TORNOZELEIRA PANO')"
                             class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
-                            <i data-lucide="ribbon" class="w-5 h-5 mb-1 text-stone-500"></i>
-                            <span class="font-extrabold text-[11px] tracking-wide text-center leading-tight">TORNOZELEIRA PANO</span>
+                            <i data-lucide="ribbon" class="w-5 h-5 mb-1 text-stone-500 pointer-events-none"></i>
+                            <span class="font-extrabold text-[11px] tracking-wide text-center leading-tight pointer-events-none">TORNOZELEIRA PANO</span>
                         </button>
 
-                        <button type="button" data-product="OUTRO" onclick="selectProduct('OUTRO')"
+                        <button type="button" data-product="OUTRO" onclick="window.selectProduct('OUTRO')"
                             class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
-                            <i data-lucide="sparkles" class="w-5 h-5 mb-1 text-stone-500"></i>
-                            <span class="font-extrabold text-xs tracking-wide">OUTRO</span>
+                            <i data-lucide="sparkles" class="w-5 h-5 mb-1 text-stone-500 pointer-events-none"></i>
+                            <span class="font-extrabold text-xs tracking-wide pointer-events-none">OUTRO</span>
                         </button>
                     </div>
 
@@ -298,41 +309,41 @@
                             class="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 font-bold focus:outline-none focus:border-gold-500 uppercase">
                     </div>
 
-                    <!-- Formas de Pagamento: Pix, QR Code, Cartão de Crédito, Cartão de Débito, Dinheiro -->
+                    <!-- Formas de Pagamento -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="block text-xs font-bold text-stone-500 uppercase">Forma de Pagamento</label>
                             <span id="paymentDestinationBadge" class="text-[10px] font-bold text-mare-700 bg-mare-50 px-2 py-0.5 rounded-full">Pagamento Digital</span>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5" id="paymentSelector">
-                            <button type="button" data-payment="PIX" onclick="selectPaymentMethod('PIX')"
+                            <button type="button" data-payment="PIX" onclick="window.selectPaymentMethod('PIX')"
                                 class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-mare-500 bg-mare-50 text-mare-900 font-bold text-xs transition active:scale-95">
-                                <i data-lucide="zap" class="w-4 h-4 text-mare-600 shrink-0"></i>
-                                <span>Pix</span>
+                                <i data-lucide="zap" class="w-4 h-4 text-mare-600 shrink-0 pointer-events-none"></i>
+                                <span class="pointer-events-none">Pix</span>
                             </button>
 
-                            <button type="button" data-payment="QR CODE" onclick="selectPaymentMethod('QR CODE')"
+                            <button type="button" data-payment="QR CODE" onclick="window.selectPaymentMethod('QR CODE')"
                                 class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
-                                <i data-lucide="qr-code" class="w-4 h-4 text-stone-500 shrink-0"></i>
-                                <span>QR Code</span>
+                                <i data-lucide="qr-code" class="w-4 h-4 text-stone-500 shrink-0 pointer-events-none"></i>
+                                <span class="pointer-events-none">QR Code</span>
                             </button>
 
-                            <button type="button" data-payment="CARTÃO DE CRÉDITO" onclick="selectPaymentMethod('CARTÃO DE CRÉDITO')"
+                            <button type="button" data-payment="CARTÃO DE CRÉDITO" onclick="window.selectPaymentMethod('CARTÃO DE CRÉDITO')"
                                 class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
-                                <i data-lucide="credit-card" class="w-4 h-4 text-stone-500 shrink-0"></i>
-                                <span class="truncate">Cartão de Crédito</span>
+                                <i data-lucide="credit-card" class="w-4 h-4 text-stone-500 shrink-0 pointer-events-none"></i>
+                                <span class="truncate pointer-events-none">Cartão de Crédito</span>
                             </button>
 
-                            <button type="button" data-payment="CARTÃO DE DÉBITO" onclick="selectPaymentMethod('CARTÃO DE DÉBITO')"
+                            <button type="button" data-payment="CARTÃO DE DÉBITO" onclick="window.selectPaymentMethod('CARTÃO DE DÉBITO')"
                                 class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
-                                <i data-lucide="wallet-cards" class="w-4 h-4 text-stone-500 shrink-0"></i>
-                                <span class="truncate">Cartão de Débito</span>
+                                <i data-lucide="wallet-cards" class="w-4 h-4 text-stone-500 shrink-0 pointer-events-none"></i>
+                                <span class="truncate pointer-events-none">Cartão de Débito</span>
                             </button>
 
-                            <button type="button" data-payment="DINHEIRO" onclick="selectPaymentMethod('DINHEIRO')"
+                            <button type="button" data-payment="DINHEIRO" onclick="window.selectPaymentMethod('DINHEIRO')"
                                 class="payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
-                                <i data-lucide="banknote" class="w-4 h-4 text-stone-500 shrink-0"></i>
-                                <span>Dinheiro</span>
+                                <i data-lucide="banknote" class="w-4 h-4 text-stone-500 shrink-0 pointer-events-none"></i>
+                                <span class="pointer-events-none">Dinheiro</span>
                             </button>
                         </div>
                     </div>
@@ -351,11 +362,11 @@
                         <div class="col-span-5">
                             <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Quantidade</label>
                             <div class="flex items-center justify-between bg-stone-50 border border-stone-200 rounded-2xl p-1.5 h-[54px]">
-                                <button type="button" onclick="changeQuantity(-1)" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-stone-700 font-black text-lg active:scale-90 transition">
+                                <button type="button" onclick="window.changeQuantity(-1)" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-stone-700 font-black text-lg active:scale-90 transition">
                                     -
                                 </button>
                                 <span id="quantityDisplay" class="font-black text-lg text-stone-900 px-1">1</span>
-                                <button type="button" onclick="changeQuantity(1)" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-stone-700 font-black text-lg active:scale-90 transition">
+                                <button type="button" onclick="window.changeQuantity(1)" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-stone-700 font-black text-lg active:scale-90 transition">
                                     +
                                 </button>
                             </div>
@@ -366,21 +377,21 @@
                     <div>
                         <span class="text-[10px] font-bold text-stone-400 uppercase block mb-1.5">Atalhos de Valor</span>
                         <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                            <button type="button" onclick="setQuickPrice(1000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 10</button>
-                            <button type="button" onclick="setQuickPrice(1500)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 15</button>
-                            <button type="button" onclick="setQuickPrice(2000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 20</button>
-                            <button type="button" onclick="setQuickPrice(2500)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 25</button>
-                            <button type="button" onclick="setQuickPrice(3000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 30</button>
-                            <button type="button" onclick="setQuickPrice(4000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 40</button>
-                            <button type="button" onclick="setQuickPrice(5000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 50</button>
+                            <button type="button" onclick="window.setQuickPrice(1000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 10</button>
+                            <button type="button" onclick="window.setQuickPrice(1500)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 15</button>
+                            <button type="button" onclick="window.setQuickPrice(2000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 20</button>
+                            <button type="button" onclick="window.setQuickPrice(2500)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 25</button>
+                            <button type="button" onclick="window.setQuickPrice(3000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 30</button>
+                            <button type="button" onclick="window.setQuickPrice(4000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 40</button>
+                            <button type="button" onclick="window.setQuickPrice(5000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 50</button>
                         </div>
                     </div>
 
                     <!-- Botão Principal: Registrar Venda -->
-                    <button type="button" id="submitSaleBtn" onclick="addSale()"
+                    <button type="button" id="submitSaleBtn" onclick="window.addSale()"
                         class="w-full py-4 rounded-2xl bg-mare-900 hover:bg-mare-800 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-mare-900/25 flex items-center justify-center gap-2 transition">
-                        <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-400"></i>
-                        <span id="submitBtnText">Registrar Venda</span>
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-400 pointer-events-none"></i>
+                        <span id="submitBtnText" class="pointer-events-none">Registrar Venda</span>
                     </button>
                 </section>
 
@@ -422,11 +433,11 @@
                             <span>Vendas da Sala</span>
                         </h2>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="copySummaryToWhatsApp()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
-                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                                Resumo
+                            <button type="button" onclick="window.copySummaryToWhatsApp()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5 pointer-events-none"></i>
+                                <span class="pointer-events-none">Resumo</span>
                             </button>
-                            <button type="button" id="clearAllBtn" onclick="confirmClearAll()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-xl transition">
+                            <button type="button" id="clearAllBtn" onclick="window.confirmClearAll()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-xl transition">
                                 Zerar
                             </button>
                         </div>
@@ -478,10 +489,10 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="saveMpBalances()"
+                    <button type="button" onclick="window.saveMpBalances()"
                         class="w-full py-3.5 rounded-2xl bg-mare-600 hover:bg-mare-700 active:scale-[0.98] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                        <span>Salvar Saldos do Fechamento</span>
+                        <i data-lucide="refresh-cw" class="w-4 h-4 pointer-events-none"></i>
+                        <span class="pointer-events-none">Salvar Saldos do Fechamento</span>
                     </button>
                 </section>
 
@@ -517,10 +528,10 @@
                         </p>
                     </div>
 
-                    <button type="button" onclick="copySummaryToWhatsApp()"
+                    <button type="button" onclick="window.copySummaryToWhatsApp()"
                         class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
-                        <i data-lucide="share-2" class="w-4 h-4"></i>
-                        <span>Copiar Fechamento (WhatsApp)</span>
+                        <i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i>
+                        <span class="pointer-events-none">Copiar Fechamento (WhatsApp)</span>
                     </button>
                 </section>
             </div>
@@ -540,8 +551,8 @@
                         <i data-lucide="users" class="w-5 h-5 text-gold-600"></i>
                         Sala Compartilhada
                     </h3>
-                    <button type="button" onclick="closeRoomModal()" class="p-2 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200">
-                        <i data-lucide="x" class="w-5 h-5"></i>
+                    <button type="button" onclick="window.closeRoomModal()" class="p-2 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200">
+                        <i data-lucide="x" class="w-5 h-5 pointer-events-none"></i>
                     </button>
                 </div>
 
@@ -551,10 +562,10 @@
 
                 <div class="bg-gold-50 border border-gold-200 rounded-2xl p-4 text-center space-y-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-gold-700 block">Código da Sala Atual</span>
-                    <div id="modalRoomCodeDisplay" class="text-3xl font-black tracking-widest text-mare-950 select-all">------</div>
-                    <button type="button" onclick="copyRoomInvite()" class="w-full py-3 rounded-xl bg-gold-600 hover:bg-gold-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        Copiar Código e Link
+                    <div id="modalRoomCodeDisplay" class="text-3xl font-black tracking-widest text-mare-950 select-all">MARE01</div>
+                    <button type="button" onclick="window.copyRoomInvite()" class="w-full py-3 rounded-xl bg-gold-600 hover:bg-gold-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                        <i data-lucide="copy" class="w-4 h-4 pointer-events-none"></i>
+                        <span class="pointer-events-none">Copiar Código e Link</span>
                     </button>
                 </div>
 
@@ -563,18 +574,18 @@
                     <div class="flex gap-2">
                         <input type="text" id="joinRoomInput" placeholder="Ex: MARE01" maxlength="12"
                             class="flex-1 px-4 py-3 rounded-xl bg-stone-100 border border-stone-200 font-bold uppercase text-stone-900 focus:outline-none focus:border-mare-500">
-                        <button type="button" onclick="joinCustomRoom()" class="px-5 py-3 rounded-xl bg-mare-900 text-white font-bold text-sm hover:bg-mare-800 transition">
+                        <button type="button" onclick="window.joinCustomRoom()" class="px-5 py-3 rounded-xl bg-mare-900 text-white font-bold text-sm hover:bg-mare-800 transition">
                             Entrar
                         </button>
                     </div>
-                    <button type="button" onclick="createNewRandomRoom()" class="w-full py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 underline">
+                    <button type="button" onclick="window.createNewRandomRoom()" class="w-full py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 underline">
                         Gerar novo código de sala
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal de Configuração Firebase Firestore (com Fallback Local) -->
+        <!-- Modal de Configuração Firebase Firestore -->
         <div id="firebaseModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4 shadow-2xl safe-bottom max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between">
@@ -582,13 +593,13 @@
                         <i data-lucide="cloud" class="w-5 h-5 text-mare-600"></i>
                         Sincronização Firebase
                     </h3>
-                    <button type="button" onclick="closeFirebaseModal()" class="p-2 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200">
-                        <i data-lucide="x" class="w-5 h-5"></i>
+                    <button type="button" onclick="window.closeFirebaseModal()" class="p-2 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200">
+                        <i data-lucide="x" class="w-5 h-5 pointer-events-none"></i>
                     </button>
                 </div>
 
                 <p class="text-xs text-stone-600 leading-relaxed">
-                    Sem chaves configuradas, o app funciona em <strong>Modo Local Instantâneo</strong> neste navegador para testes imediatos. Cole um objeto JSON do Firebase para sincronizar via <strong>Firestore</strong> entre aparelhos.
+                    Sem chaves configuradas, o app funciona em <strong>Modo Local Persistente</strong> neste navegador. Cole um objeto JSON do Firebase para sincronizar via <strong>Firestore</strong> entre aparelhos.
                 </p>
 
                 <div>
@@ -598,10 +609,10 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="useLocalFallbackMode()" class="py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition">
+                    <button type="button" onclick="window.useLocalFallbackMode()" class="py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition">
                         Usar Modo Local
                     </button>
-                    <button type="button" onclick="applyFirebaseConfigFromModal()" class="py-3 rounded-xl bg-mare-900 hover:bg-mare-800 text-white font-bold text-xs transition">
+                    <button type="button" onclick="window.applyFirebaseConfigFromModal()" class="py-3 rounded-xl bg-mare-900 hover:bg-mare-800 text-white font-bold text-xs transition">
                         Conectar Firestore
                     </button>
                 </div>
@@ -619,7 +630,7 @@
                     <p id="confirmMessage" class="text-sm text-stone-500">Tem certeza que deseja continuar?</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button type="button" onclick="closeConfirmModal()" class="py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition">
+                    <button type="button" onclick="window.closeConfirmModal()" class="py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition">
                         Cancelar
                     </button>
                     <button type="button" id="confirmActionBtn" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
@@ -631,993 +642,1080 @@
 
     </div>
 
-    <!-- Lógica Completa: Firestore + Fallback Local + Perfis Gestor/Vendedor -->
-    <script type="module">
-        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        (function() {
+            const appId = 'mare-de-biju-app';
+            let fbModules = null;
+            let db = null;
+            let auth = null;
+            let currentUser = null;
+            let isCloudActive = false;
+            let unsubscribeSales = null;
+            let unsubscribeConfig = null;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mare-de-biju-app';
-        const envFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config ? JSON.parse(__firebase_config) : null;
+            let currentRoomCode = 'MARE01';
+            let roleMode = 'GESTOR';
+            let isRoleLockedByUrl = false;
+            let selectedProduct = 'COLAR';
+            let selectedPayment = 'PIX';
+            let currentQuantity = 1;
+            let currentPriceCents = 0;
+            let allRoomSales = [];
+            let mpInitialCents = 0;
+            let mpFinalCents = 0;
+            let pendingConfirmCallback = null;
+            let toastTimer = null;
 
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let isCloudActive = false;
-        let unsubscribeSales = null;
-        let unsubscribeConfig = null;
-
-        // Estado em memória (fallback local instantâneo)
-        const memoryRooms = {};
-        let currentRoomCode = '';
-        let roleMode = 'GESTOR'; // 'GESTOR' | 'VENDEDOR'
-        let selectedProduct = 'COLAR';
-        let selectedPayment = 'PIX';
-        let currentQuantity = 1;
-        let currentPriceCents = 0;
-        let allRoomSales = [];
-        let mpInitialCents = 0;
-        let mpFinalCents = 0;
-
-        lucide.createIcons();
-
-        function ensureMemoryRoom(roomCode) {
-            if (!memoryRooms[roomCode]) {
-                memoryRooms[roomCode] = {
-                    sales: [],
-                    mpInitialCents: 0,
-                    mpFinalCents: 0
-                };
-            }
-            return memoryRooms[roomCode];
-        }
-
-        function generateRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = 'MARE';
-            for (let i = 0; i < 3; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return code;
-        }
-
-        function initRoomCode() {
-            try {
-                const urlParams = new URLSearchParams(window.location.search);
-                const roomFromUrl = urlParams.get('sala');
-                if (roomFromUrl && roomFromUrl.trim().length >= 3) {
-                    currentRoomCode = roomFromUrl.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-                } else {
-                    currentRoomCode = generateRoomCode();
-                }
-            } catch (e) {
-                currentRoomCode = generateRoomCode();
-            }
-            updateRoomDisplay();
-        }
-
-        function updateRoomDisplay() {
-            document.getElementById('headerRoomCode').textContent = currentRoomCode;
-            document.getElementById('modalRoomCodeDisplay').textContent = currentRoomCode;
-            try {
-                const newUrl = new URL(window.location.href);
-                newUrl.searchParams.set('sala', currentRoomCode);
-                window.history.replaceState({}, '', newUrl);
-            } catch (e) {
-                // Ignorado em ambientes restritos
-            }
-        }
-
-        function setConnectionBadge(mode, text) {
-            const dot = document.getElementById('connectionDot');
-            const label = document.getElementById('syncModeLabel');
-            label.textContent = text;
-            dot.classList.remove('bg-amber-400', 'bg-emerald-400', 'bg-rose-500', 'animate-pulse');
-
-            if (mode === 'cloud') {
-                dot.classList.add('bg-emerald-400');
-            } else if (mode === 'error') {
-                dot.classList.add('bg-rose-500');
-            } else {
-                dot.classList.add('bg-amber-400');
-            }
-        }
-
-        async function connectToFirestore(configObj) {
-            if (!configObj || !configObj.apiKey || !configObj.projectId) {
-                throw new Error("Configuração Firebase incompleta.");
-            }
-
-            // Encerra assinaturas anteriores
-            if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
-            if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
-
-            // Reinicia app Firebase se já existir instância prévia
-            for (const existingApp of getApps()) {
-                await deleteApp(existingApp);
-            }
-
-            const app = initializeApp(configObj);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                currentUser = cred.user;
-            } else {
-                const cred = await signInAnonymously(auth);
-                currentUser = cred.user;
-            }
-
-            isCloudActive = true;
-            setConnectionBadge('cloud', 'Cloud');
-            subscribeRoomData(currentRoomCode);
-        }
-
-        function activateLocalFallback(notify = false) {
-            if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
-            if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
-            isCloudActive = false;
-            db = null;
-            auth = null;
-            currentUser = null;
-            setConnectionBadge('local', 'Local');
-            subscribeRoomData(currentRoomCode);
-            if (notify) {
-                showToast("Modo Local ativado para testes imediatos.");
-            }
-        }
-
-        function subscribeRoomData(roomCode) {
-            if (isCloudActive && db && currentUser) {
-                const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${roomCode}`);
-                unsubscribeSales = onSnapshot(salesColRef, (snapshot) => {
-                    const items = [];
-                    snapshot.forEach((docSnap) => {
-                        items.push({ id: docSnap.id, ...docSnap.data() });
-                    });
-                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    allRoomSales = items;
-                    refreshDashboard();
-                }, (error) => {
-                    console.error("Erro Firestore vendas:", error);
-                    setConnectionBadge('error', 'Erro');
-                    showToast("Erro na leitura do Firestore.");
-                });
-
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `config_${roomCode}`, 'mp_saldos');
-                unsubscribeConfig = onSnapshot(configDocRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        mpInitialCents = Number(data.initialCents) || 0;
-                        mpFinalCents = Number(data.finalCents) || 0;
-                    } else {
-                        mpInitialCents = 0;
-                        mpFinalCents = 0;
+            function renderIconsSafe() {
+                try {
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                        window.lucide.createIcons();
                     }
+                } catch (e) {}
+            }
+
+            function getLocalStorageRoomKey(roomCode) {
+                return 'mare_local_room_' + roomCode;
+            }
+
+            function loadLocalRoomData(roomCode) {
+                try {
+                    const raw = localStorage.getItem(getLocalStorageRoomKey(roomCode));
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        return {
+                            sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+                            mpInitialCents: Number(parsed.mpInitialCents) || 0,
+                            mpFinalCents: Number(parsed.mpFinalCents) || 0
+                        };
+                    }
+                } catch (e) {}
+                return { sales: [], mpInitialCents: 0, mpFinalCents: 0 };
+            }
+
+            function saveLocalRoomData(roomCode, data) {
+                try {
+                    localStorage.setItem(getLocalStorageRoomKey(roomCode), JSON.stringify(data));
+                } catch (e) {}
+            }
+
+            function generateRoomCode() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let code = 'MARE';
+                for (let i = 0; i < 3; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toastMessage');
+                if (!toast || !toastMsg) return;
+                toastMsg.textContent = msg;
+                toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function() {
+                    toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2800);
+            }
+
+            function updateRoomDisplay() {
+                document.getElementById('headerRoomCode').textContent = currentRoomCode;
+                document.getElementById('modalRoomCodeDisplay').textContent = currentRoomCode;
+                try {
+                    const newUrl = new URL(window.location.href);
+                    newUrl.searchParams.set('sala', currentRoomCode);
+                    window.history.replaceState({}, '', newUrl);
+                } catch (e) {}
+            }
+
+            function setConnectionBadge(mode, text) {
+                const dot = document.getElementById('connectionDot');
+                const label = document.getElementById('syncModeLabel');
+                label.textContent = text;
+                dot.classList.remove('bg-amber-400', 'bg-emerald-400', 'bg-rose-500');
+                if (mode === 'cloud') {
+                    dot.classList.add('bg-emerald-400');
+                } else if (mode === 'error') {
+                    dot.classList.add('bg-rose-500');
+                } else {
+                    dot.classList.add('bg-amber-400');
+                }
+            }
+
+            async function loadFirebaseSdk() {
+                if (fbModules) return fbModules;
+                const mods = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+                ]);
+                fbModules = Object.assign({}, mods[0], mods[1], mods[2]);
+                return fbModules;
+            }
+
+            async function connectToFirestore(configObj) {
+                if (!configObj || !configObj.apiKey || !configObj.projectId) {
+                    throw new Error("Configuração Firebase incompleta.");
+                }
+                const sdk = await loadFirebaseSdk();
+                if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
+                if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
+
+                const existing = sdk.getApps();
+                for (let i = 0; i < existing.length; i++) {
+                    await sdk.deleteApp(existing[i]);
+                }
+
+                const app = sdk.initializeApp(configObj);
+                auth = sdk.getAuth(app);
+                db = sdk.getFirestore(app);
+
+                const cred = await sdk.signInAnonymously(auth);
+                currentUser = cred.user;
+                isCloudActive = true;
+                setConnectionBadge('cloud', 'Cloud');
+                subscribeRoomData(currentRoomCode);
+            }
+
+            function activateLocalFallback(notify) {
+                if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
+                if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
+                isCloudActive = false;
+                db = null;
+                auth = null;
+                currentUser = null;
+                setConnectionBadge('local', 'Local');
+                subscribeRoomData(currentRoomCode);
+                if (notify) {
+                    showToast("Modo Local ativado.");
+                }
+            }
+
+            function subscribeRoomData(roomCode) {
+                if (isCloudActive && db && currentUser && fbModules) {
+                    const salesColRef = fbModules.collection(db, 'artifacts', appId, 'public', 'data', 'vendas_' + roomCode);
+                    unsubscribeSales = fbModules.onSnapshot(salesColRef, function(snapshot) {
+                        const items = [];
+                        snapshot.forEach(function(docSnap) {
+                            items.push(Object.assign({ id: docSnap.id }, docSnap.data()));
+                        });
+                        items.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                        allRoomSales = items;
+                        refreshDashboard();
+                    }, function(error) {
+                        console.error("Erro Firestore vendas:", error);
+                        setConnectionBadge('error', 'Erro');
+                        showToast("Erro na leitura do Firestore.");
+                    });
+
+                    const configDocRef = fbModules.doc(db, 'artifacts', appId, 'public', 'data', 'config_' + roomCode, 'mp_saldos');
+                    unsubscribeConfig = fbModules.onSnapshot(configDocRef, function(docSnap) {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data();
+                            mpInitialCents = Number(data.initialCents) || 0;
+                            mpFinalCents = Number(data.finalCents) || 0;
+                        } else {
+                            mpInitialCents = 0;
+                            mpFinalCents = 0;
+                        }
+                        syncMpInputsFromState();
+                        calculateMpClosure();
+                    });
+                } else {
+                    const roomData = loadLocalRoomData(roomCode);
+                    allRoomSales = roomData.sales.slice().sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                    mpInitialCents = roomData.mpInitialCents || 0;
+                    mpFinalCents = roomData.mpFinalCents || 0;
                     syncMpInputsFromState();
-                    calculateMpClosure();
-                }, (error) => {
-                    console.error("Erro Firestore saldos:", error);
-                });
-            } else {
-                // Fallback local em memória
-                const roomData = ensureMemoryRoom(roomCode);
-                allRoomSales = [...roomData.sales].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                mpInitialCents = roomData.mpInitialCents || 0;
-                mpFinalCents = roomData.mpFinalCents || 0;
-                syncMpInputsFromState();
-                refreshDashboard();
-            }
-        }
-
-        async function initApp() {
-            initRoomCode();
-            if (envFirebaseConfig && envFirebaseConfig.apiKey && envFirebaseConfig.projectId) {
-                try {
-                    await connectToFirestore(envFirebaseConfig);
-                    return;
-                } catch (e) {
-                    console.warn("Fallback local acionado:", e);
-                }
-            }
-            activateLocalFallback(false);
-        }
-
-        // --- Perfis: Gestor vs Vendedor ---
-        function normalizeName(name) {
-            return (name || '').trim().toLowerCase();
-        }
-
-        function getActiveSellerName() {
-            const raw = document.getElementById('sellerNameInput').value.trim();
-            return raw || 'Vendedor';
-        }
-
-        function getVisibleSales() {
-            if (roleMode === 'GESTOR') {
-                return allRoomSales;
-            }
-            // No modo Vendedor, exibe exclusivamente as vendas do vendedor selecionado
-            const target = normalizeName(getActiveSellerName());
-            return allRoomSales.filter(sale => normalizeName(sale.seller) === target);
-        }
-
-        window.setRoleMode = function(newRole) {
-            roleMode = newRole;
-            const btnGestor = document.getElementById('roleBtnGestor');
-            const btnVendedor = document.getElementById('roleBtnVendedor');
-            const tabsContainer = document.getElementById('tabsContainer');
-            const sellerNotice = document.getElementById('sellerScopeNotice');
-            const clearAllBtn = document.getElementById('clearAllBtn');
-            const listHeadingSpan = document.querySelector('#salesListHeading span');
-
-            if (newRole === 'GESTOR') {
-                btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-white text-mare-950 shadow-sm transition';
-                btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
-                tabsContainer.classList.remove('hidden');
-                sellerNotice.classList.add('hidden');
-                clearAllBtn.classList.remove('hidden');
-                listHeadingSpan.textContent = 'Vendas da Sala (Todos)';
-                document.getElementById('summaryTitleLabel').textContent = 'Total Vendido (Todos)';
-            } else {
-                btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
-                btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
-                window.switchTab('vendas');
-                tabsContainer.classList.add('hidden');
-                sellerNotice.classList.remove('hidden');
-                clearAllBtn.classList.add('hidden');
-                listHeadingSpan.textContent = 'Minhas Vendas';
-                document.getElementById('summaryTitleLabel').textContent = 'Minhas Vendas (Vendedor)';
-            }
-
-            updateActiveSellerScopeLabel();
-            refreshDashboard();
-        };
-
-        function updateActiveSellerScopeLabel() {
-            const labelEl = document.getElementById('activeSellerScopeName');
-            if (labelEl) {
-                labelEl.textContent = getActiveSellerName();
-            }
-        }
-
-        document.getElementById('sellerNameInput').addEventListener('input', () => {
-            updateActiveSellerScopeLabel();
-            if (roleMode === 'VENDEDOR') {
-                refreshDashboard();
-            }
-        });
-
-        window.switchTab = function(tabName) {
-            if (tabName === 'fechamento' && roleMode !== 'GESTOR') {
-                showToast("Fechamento disponível apenas no Modo Gestor.");
-                return;
-            }
-            const viewVendas = document.getElementById('viewVendas');
-            const viewFechamento = document.getElementById('viewFechamento');
-            const btnVendas = document.getElementById('tabBtnVendas');
-            const btnFechamento = document.getElementById('tabBtnFechamento');
-
-            if (tabName === 'vendas') {
-                viewVendas.classList.remove('hidden');
-                viewFechamento.classList.add('hidden');
-                btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
-                btnFechamento.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
-            } else {
-                viewVendas.classList.add('hidden');
-                viewFechamento.classList.remove('hidden');
-                btnFechamento.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
-                btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
-                calculateMpClosure();
-            }
-        };
-
-        // --- Produtos e Pagamentos ---
-        function isDigitalPayment(method) {
-            return (method || 'PIX').toUpperCase() !== 'DINHEIRO';
-        }
-
-        window.selectProduct = function(product) {
-            selectedProduct = product;
-            const buttons = document.querySelectorAll('.product-btn');
-            buttons.forEach(btn => {
-                const isTarget = btn.getAttribute('data-product') === product;
-                const icon = btn.querySelector('svg');
-                if (isTarget) {
-                    btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-gold-500 bg-gold-50 text-gold-900 transition active:scale-95';
-                    if (icon) {
-                        icon.classList.remove('text-stone-500');
-                        icon.classList.add('text-gold-600');
-                    }
-                } else {
-                    btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95';
-                    if (icon) {
-                        icon.classList.add('text-stone-500');
-                        icon.classList.remove('text-gold-600');
-                    }
-                }
-            });
-
-            const customContainer = document.getElementById('customProductContainer');
-            if (product === 'OUTRO') {
-                customContainer.classList.remove('hidden');
-                document.getElementById('customProductName').focus();
-            } else {
-                customContainer.classList.add('hidden');
-            }
-        };
-
-        window.selectPaymentMethod = function(method) {
-            selectedPayment = method;
-            const buttons = document.querySelectorAll('.payment-btn');
-            const badge = document.getElementById('paymentDestinationBadge');
-
-            if (method === 'DINHEIRO') {
-                badge.textContent = 'Espécie';
-                badge.className = 'text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full';
-            } else {
-                badge.textContent = 'Pagamento Digital';
-                badge.className = 'text-[10px] font-bold text-mare-700 bg-mare-50 px-2 py-0.5 rounded-full';
-            }
-
-            buttons.forEach(btn => {
-                const btnMethod = btn.getAttribute('data-payment');
-                const isTarget = btnMethod === method;
-                const isCashBtn = btnMethod === 'DINHEIRO';
-                const icon = btn.querySelector('svg');
-
-                if (isTarget) {
-                    if (isCashBtn) {
-                        btn.className = 'payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs transition active:scale-95';
-                        if (icon) { icon.classList.remove('text-stone-500'); icon.classList.add('text-emerald-600'); }
-                    } else {
-                        btn.className = 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-mare-500 bg-mare-50 text-mare-900 font-bold text-xs transition active:scale-95';
-                        if (icon) { icon.classList.remove('text-stone-500'); icon.classList.add('text-mare-600'); }
-                    }
-                } else {
-                    btn.className = isCashBtn
-                        ? 'payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95'
-                        : 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95';
-                    if (icon) { icon.classList.remove('text-mare-600', 'text-emerald-600'); icon.classList.add('text-stone-500'); }
-                }
-            });
-        };
-
-        // --- Formatação e Quantidade ---
-        function formatCurrency(val) {
-            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function formatCompactCurrency(val) {
-            const num = Number(val || 0);
-            if (num === 0) return 'R$ 0';
-            if (Number.isInteger(num)) return `R$ ${num.toLocaleString('pt-BR')}`;
-            return formatCurrency(num);
-        }
-
-        function formatCentsToInputString(cents) {
-            if (!cents || cents <= 0) return '';
-            const reais = (cents / 100).toFixed(2).replace('.', ',');
-            const parts = reais.split(',');
-            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-            return parts.join(',');
-        }
-
-        const priceInput = document.getElementById('priceInput');
-        priceInput.addEventListener('input', (e) => {
-            const digits = e.target.value.replace(/\D/g, '');
-            currentPriceCents = digits ? parseInt(digits, 10) : 0;
-            e.target.value = formatCentsToInputString(currentPriceCents);
-            updateSubmitButtonLabel();
-        });
-
-        window.setQuickPrice = function(cents) {
-            currentPriceCents = cents;
-            priceInput.value = formatCentsToInputString(currentPriceCents);
-            updateSubmitButtonLabel();
-        };
-
-        window.changeQuantity = function(delta) {
-            const next = currentQuantity + delta;
-            if (next >= 1 && next <= 999) {
-                currentQuantity = next;
-                document.getElementById('quantityDisplay').textContent = currentQuantity;
-                updateSubmitButtonLabel();
-            }
-        };
-
-        function updateSubmitButtonLabel() {
-            const btnText = document.getElementById('submitBtnText');
-            if (currentPriceCents > 0) {
-                const total = (currentPriceCents / 100) * currentQuantity;
-                btnText.textContent = `Registrar Venda • ${formatCurrency(total)}`;
-            } else {
-                btnText.textContent = 'Registrar Venda';
-            }
-        }
-
-        // --- Saldos de Fechamento (Gestor) ---
-        const mpInitialInput = document.getElementById('mpInitialInput');
-        const mpFinalInput = document.getElementById('mpFinalInput');
-
-        mpInitialInput.addEventListener('input', (e) => {
-            const digits = e.target.value.replace(/\D/g, '');
-            mpInitialCents = digits ? parseInt(digits, 10) : 0;
-            e.target.value = formatCentsToInputString(mpInitialCents);
-            calculateMpClosure();
-        });
-
-        mpFinalInput.addEventListener('input', (e) => {
-            const digits = e.target.value.replace(/\D/g, '');
-            mpFinalCents = digits ? parseInt(digits, 10) : 0;
-            e.target.value = formatCentsToInputString(mpFinalCents);
-            calculateMpClosure();
-        });
-
-        function syncMpInputsFromState() {
-            if (document.activeElement !== mpInitialInput) {
-                mpInitialInput.value = formatCentsToInputString(mpInitialCents);
-            }
-            if (document.activeElement !== mpFinalInput) {
-                mpFinalInput.value = formatCentsToInputString(mpFinalCents);
-            }
-        }
-
-        window.saveMpBalances = async function() {
-            if (roleMode !== 'GESTOR') return;
-
-            if (isCloudActive && db && currentUser) {
-                try {
-                    const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `config_${currentRoomCode}`, 'mp_saldos');
-                    await setDoc(configDocRef, {
-                        initialCents: mpInitialCents,
-                        finalCents: mpFinalCents,
-                        updatedAt: Date.now()
-                    });
-                    calculateMpClosure();
-                    showToast("Saldos salvos no Firestore!");
-                } catch (err) {
-                    console.error("Erro ao salvar saldos:", err);
-                    showToast("Erro ao salvar saldos.");
-                }
-            } else {
-                const roomData = ensureMemoryRoom(currentRoomCode);
-                roomData.mpInitialCents = mpInitialCents;
-                roomData.mpFinalCents = mpFinalCents;
-                calculateMpClosure();
-                showToast("Saldos salvos no modo local!");
-            }
-        };
-
-        function calculateMpClosure() {
-            if (roleMode !== 'GESTOR') return;
-
-            let digitalTotal = 0;
-            let cashTotal = 0;
-
-            allRoomSales.forEach(item => {
-                const val = Number(item.totalPrice) || 0;
-                const method = (item.paymentMethod || 'PIX').toUpperCase();
-                if (isDigitalPayment(method)) {
-                    digitalTotal += val;
-                } else {
-                    cashTotal += val;
-                }
-            });
-
-            const grandTotal = digitalTotal + cashTotal;
-            const initialReais = mpInitialCents / 100;
-            const finalReais = mpFinalCents / 100;
-
-            document.getElementById('mpOurSalesDisplay').textContent = formatCurrency(digitalTotal);
-            document.getElementById('cashOurSalesDisplay').textContent = formatCurrency(cashTotal);
-            document.getElementById('totalOurSalesSummary').textContent = formatCurrency(grandTotal);
-
-            const thirdPartyCard = document.getElementById('thirdPartyCard');
-            const thirdPartyDisplay = document.getElementById('thirdPartySalesDisplay');
-            const thirdPartyHint = document.getElementById('thirdPartyFormulaHint');
-
-            if (mpFinalCents === 0 && mpInitialCents === 0) {
-                thirdPartyDisplay.textContent = "R$ 0,00";
-                thirdPartyHint.textContent = "Preencha Saldo Inicial e Saldo Final para calcular a diferença.";
-                thirdPartyCard.className = "bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5";
-                thirdPartyDisplay.className = "text-3xl font-black text-amber-950 tracking-tight";
-                return;
-            }
-
-            const diff = Number((finalReais - initialReais - digitalTotal).toFixed(2));
-            if (diff < -0.009) {
-                thirdPartyDisplay.textContent = formatCurrency(diff);
-                thirdPartyHint.textContent = "Saldo final menor que (Saldo Inicial + Vendas Digitais no app).";
-                thirdPartyCard.className = "bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-1.5";
-                thirdPartyDisplay.className = "text-3xl font-black text-rose-700 tracking-tight";
-            } else {
-                thirdPartyDisplay.textContent = formatCurrency(Math.max(0, diff));
-                thirdPartyHint.textContent = `Cálculo: ${formatCurrency(finalReais)} − ${formatCurrency(initialReais)} − ${formatCurrency(digitalTotal)}`;
-                thirdPartyCard.className = "bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5";
-                thirdPartyDisplay.className = "text-3xl font-black text-amber-950 tracking-tight";
-            }
-        }
-
-        // --- Registrar Venda ---
-        window.addSale = async function() {
-            if (currentPriceCents <= 0) {
-                showToast("Digite o valor do produto!");
-                priceInput.focus();
-                return;
-            }
-
-            let finalProductName = selectedProduct;
-            const category = selectedProduct;
-
-            if (selectedProduct === 'OUTRO') {
-                const customVal = document.getElementById('customProductName').value.trim().toUpperCase();
-                finalProductName = customVal || 'OUTRO';
-            }
-
-            const sellerName = getActiveSellerName();
-            const unitPrice = currentPriceCents / 100;
-            const totalPrice = Number((unitPrice * currentQuantity).toFixed(2));
-
-            const salePayload = {
-                product: finalProductName,
-                category: category,
-                paymentMethod: selectedPayment,
-                unitPrice: unitPrice,
-                quantity: currentQuantity,
-                totalPrice: totalPrice,
-                seller: sellerName,
-                createdAt: Date.now()
-            };
-
-            const submitBtn = document.getElementById('submitSaleBtn');
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-70');
-
-            try {
-                if (isCloudActive && db && currentUser) {
-                    const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
-                    await addDoc(salesColRef, salePayload);
-                } else {
-                    const roomData = ensureMemoryRoom(currentRoomCode);
-                    roomData.sales.unshift({
-                        id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                        ...salePayload
-                    });
-                    allRoomSales = [...roomData.sales];
                     refreshDashboard();
                 }
+            }
 
-                currentPriceCents = 0;
-                currentQuantity = 1;
-                priceInput.value = '';
-                document.getElementById('quantityDisplay').textContent = '1';
-                if (selectedProduct === 'OUTRO') {
-                    document.getElementById('customProductName').value = '';
+            function normalizeName(name) {
+                return (name || '').trim().toLowerCase();
+            }
+
+            function getActiveSellerName() {
+                const el = document.getElementById('sellerNameInput');
+                const raw = el ? el.value.trim() : '';
+                return raw || 'Vendedor';
+            }
+
+            function getVisibleSales() {
+                if (roleMode === 'GESTOR') {
+                    return allRoomSales;
                 }
+                const target = normalizeName(getActiveSellerName());
+                return allRoomSales.filter(function(sale) {
+                    return normalizeName(sale.seller) === target;
+                });
+            }
+
+            function updateActiveSellerScopeLabel() {
+                const labelEl = document.getElementById('activeSellerScopeName');
+                if (labelEl) {
+                    labelEl.textContent = getActiveSellerName();
+                }
+                if (roleMode === 'VENDEDOR') {
+                    document.getElementById('summaryTitleLabel').textContent = 'Minhas Vendas (' + getActiveSellerName() + ')';
+                }
+            }
+
+            window.setRoleMode = function(newRole, silent) {
+                roleMode = newRole;
+                if (!isRoleLockedByUrl) {
+                    try { localStorage.setItem('mare_saved_role', newRole); } catch (e) {}
+                }
+
+                const btnGestor = document.getElementById('roleBtnGestor');
+                const btnVendedor = document.getElementById('roleBtnVendedor');
+                const tabsContainer = document.getElementById('tabsContainer');
+                const sellerNotice = document.getElementById('sellerScopeNotice');
+                const clearAllBtn = document.getElementById('clearAllBtn');
+                const listHeadingSpan = document.querySelector('#salesListHeading span');
+
+                if (newRole === 'GESTOR') {
+                    btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-white text-mare-950 shadow-sm transition';
+                    btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
+                    tabsContainer.classList.remove('hidden');
+                    sellerNotice.classList.add('hidden');
+                    clearAllBtn.classList.remove('hidden');
+                    listHeadingSpan.textContent = 'Vendas da Sala (Todos)';
+                    document.getElementById('summaryTitleLabel').textContent = 'Total Vendido (Todos)';
+                } else {
+                    btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
+                    btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
+                    window.switchTab('vendas');
+                    tabsContainer.classList.add('hidden');
+                    sellerNotice.classList.remove('hidden');
+                    clearAllBtn.classList.add('hidden');
+                    listHeadingSpan.textContent = 'Minhas Vendas';
+                    document.getElementById('summaryTitleLabel').textContent = 'Minhas Vendas (' + getActiveSellerName() + ')';
+                }
+
+                updateActiveSellerScopeLabel();
+                if (!silent) {
+                    refreshDashboard();
+                }
+            };
+
+            window.switchTab = function(tabName) {
+                if (tabName === 'fechamento' && roleMode !== 'GESTOR') {
+                    showToast("Fechamento disponível apenas no Modo Gestor.");
+                    return;
+                }
+                const viewVendas = document.getElementById('viewVendas');
+                const viewFechamento = document.getElementById('viewFechamento');
+                const btnVendas = document.getElementById('tabBtnVendas');
+                const btnFechamento = document.getElementById('tabBtnFechamento');
+
+                if (tabName === 'vendas') {
+                    viewVendas.classList.remove('hidden');
+                    viewFechamento.classList.add('hidden');
+                    btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
+                    btnFechamento.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
+                } else {
+                    viewVendas.classList.add('hidden');
+                    viewFechamento.classList.remove('hidden');
+                    btnFechamento.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
+                    btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
+                    calculateMpClosure();
+                }
+            };
+
+            function isDigitalPayment(method) {
+                return (method || 'PIX').toUpperCase() !== 'DINHEIRO';
+            }
+
+            window.selectProduct = function(product) {
+                selectedProduct = product;
+                const buttons = document.querySelectorAll('.product-btn');
+                buttons.forEach(function(btn) {
+                    const isTarget = btn.getAttribute('data-product') === product;
+                    const icon = btn.querySelector('svg, i');
+                    if (isTarget) {
+                        btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-gold-500 bg-gold-50 text-gold-900 transition active:scale-95';
+                        if (icon) {
+                            icon.classList.remove('text-stone-500');
+                            icon.classList.add('text-gold-600');
+                        }
+                    } else {
+                        btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95';
+                        if (icon) {
+                            icon.classList.add('text-stone-500');
+                            icon.classList.remove('text-gold-600');
+                        }
+                    }
+                });
+
+                const customContainer = document.getElementById('customProductContainer');
+                if (product === 'OUTRO') {
+                    customContainer.classList.remove('hidden');
+                    document.getElementById('customProductName').focus();
+                } else {
+                    customContainer.classList.add('hidden');
+                }
+            };
+
+            window.selectPaymentMethod = function(method) {
+                selectedPayment = method;
+                const buttons = document.querySelectorAll('.payment-btn');
+                const badge = document.getElementById('paymentDestinationBadge');
+
+                if (method === 'DINHEIRO') {
+                    badge.textContent = 'Espécie';
+                    badge.className = 'text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full';
+                } else {
+                    badge.textContent = 'Pagamento Digital';
+                    badge.className = 'text-[10px] font-bold text-mare-700 bg-mare-50 px-2 py-0.5 rounded-full';
+                }
+
+                buttons.forEach(function(btn) {
+                    const btnMethod = btn.getAttribute('data-payment');
+                    const isTarget = btnMethod === method;
+                    const isCashBtn = btnMethod === 'DINHEIRO';
+                    const icon = btn.querySelector('svg, i');
+
+                    if (isTarget) {
+                        if (isCashBtn) {
+                            btn.className = 'payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs transition active:scale-95';
+                            if (icon) { icon.classList.remove('text-stone-500'); icon.classList.add('text-emerald-600'); }
+                        } else {
+                            btn.className = 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-mare-500 bg-mare-50 text-mare-900 font-bold text-xs transition active:scale-95';
+                            if (icon) { icon.classList.remove('text-stone-500'); icon.classList.add('text-mare-600'); }
+                        }
+                    } else {
+                        btn.className = isCashBtn
+                            ? 'payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95'
+                            : 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95';
+                        if (icon) { icon.classList.remove('text-mare-600', 'text-emerald-600'); icon.classList.add('text-stone-500'); }
+                    }
+                });
+            };
+
+            function formatCurrency(val) {
+                return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            function formatCompactCurrency(val) {
+                const num = Number(val || 0);
+                if (num === 0) return 'R$ 0';
+                if (Number.isInteger(num)) return 'R$ ' + num.toLocaleString('pt-BR');
+                return formatCurrency(num);
+            }
+
+            function formatCentsToInputString(cents) {
+                if (!cents || cents <= 0) return '';
+                const reais = (cents / 100).toFixed(2).replace('.', ',');
+                const parts = reais.split(',');
+                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                return parts.join(',');
+            }
+
+            window.setQuickPrice = function(cents) {
+                currentPriceCents = cents;
+                document.getElementById('priceInput').value = formatCentsToInputString(currentPriceCents);
                 updateSubmitButtonLabel();
-                showToast(`+${formatCurrency(totalPrice)} (${finalProductName}) registrado!`);
-            } catch (err) {
-                console.error("Erro ao adicionar venda:", err);
-                showToast("Erro ao salvar venda.");
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('opacity-70');
-            }
-        };
-
-        // --- Atualizar Totais e Lista ---
-        function refreshDashboard() {
-            const visibleSales = getVisibleSales();
-
-            let totalRevenue = 0;
-            let totalItems = 0;
-            let digitalTotal = 0;
-            let cashTotal = 0;
-
-            const prodStats = {
-                'COLAR': { qty: 0, val: 0 },
-                'COLAR DE BÚZIO': { qty: 0, val: 0 },
-                'PULSEIRA': { qty: 0, val: 0 },
-                'TORNOZELEIRA': { qty: 0, val: 0 },
-                'TORNOZELEIRA PANO': { qty: 0, val: 0 }
             };
 
-            const payStats = {
-                'PIX': 0,
-                'QR CODE': 0,
-                'CARTÃO DE CRÉDITO': 0,
-                'CARTÃO DE DÉBITO': 0,
-                'DINHEIRO': 0
-            };
-
-            visibleSales.forEach(item => {
-                const itemTotal = Number(item.totalPrice) || 0;
-                const itemQty = Number(item.quantity) || 1;
-                totalRevenue += itemTotal;
-                totalItems += itemQty;
-
-                const cat = (item.category || item.product || '').toUpperCase();
-                if (prodStats[cat]) {
-                    prodStats[cat].qty += itemQty;
-                    prodStats[cat].val += itemTotal;
+            window.changeQuantity = function(delta) {
+                const next = currentQuantity + delta;
+                if (next >= 1 && next <= 999) {
+                    currentQuantity = next;
+                    document.getElementById('quantityDisplay').textContent = currentQuantity;
+                    updateSubmitButtonLabel();
                 }
+            };
 
-                const method = (item.paymentMethod || 'PIX').toUpperCase();
-                if (isDigitalPayment(method)) {
-                    digitalTotal += itemTotal;
+            function updateSubmitButtonLabel() {
+                const btnText = document.getElementById('submitBtnText');
+                if (currentPriceCents > 0) {
+                    const total = (currentPriceCents / 100) * currentQuantity;
+                    btnText.textContent = 'Registrar Venda • ' + formatCurrency(total);
                 } else {
-                    cashTotal += itemTotal;
+                    btnText.textContent = 'Registrar Venda';
                 }
-
-                if (payStats[method] !== undefined) {
-                    payStats[method] += itemTotal;
-                }
-            });
-
-            document.getElementById('totalRevenueDisplay').textContent = formatCurrency(totalRevenue);
-            document.getElementById('totalItemsDisplay').textContent = totalItems;
-            document.getElementById('headerDigitalTotal').textContent = formatCurrency(digitalTotal);
-            document.getElementById('headerCashTotal').textContent = formatCurrency(cashTotal);
-
-            document.getElementById('qtyColar').textContent = prodStats['COLAR'].qty;
-            document.getElementById('valColar').textContent = formatCompactCurrency(prodStats['COLAR'].val);
-
-            document.getElementById('qtyBuzio').textContent = prodStats['COLAR DE BÚZIO'].qty;
-            document.getElementById('valBuzio').textContent = formatCompactCurrency(prodStats['COLAR DE BÚZIO'].val);
-
-            document.getElementById('qtyPulseira').textContent = prodStats['PULSEIRA'].qty;
-            document.getElementById('valPulseira').textContent = formatCompactCurrency(prodStats['PULSEIRA'].val);
-
-            document.getElementById('qtyTornozeleira').textContent = prodStats['TORNOZELEIRA'].qty;
-            document.getElementById('valTornozeleira').textContent = formatCompactCurrency(prodStats['TORNOZELEIRA'].val);
-
-            document.getElementById('qtyTornozeleiraPano').textContent = prodStats['TORNOZELEIRA PANO'].qty;
-            document.getElementById('valTornozeleiraPano').textContent = formatCompactCurrency(prodStats['TORNOZELEIRA PANO'].val);
-
-            document.getElementById('paySumPix').textContent = formatCurrency(payStats['PIX']);
-            document.getElementById('paySumQr').textContent = formatCurrency(payStats['QR CODE']);
-            document.getElementById('paySumCredito').textContent = formatCurrency(payStats['CARTÃO DE CRÉDITO']);
-            document.getElementById('paySumDebito').textContent = formatCurrency(payStats['CARTÃO DE DÉBITO']);
-            document.getElementById('paySumDinheiro').textContent = formatCurrency(payStats['DINHEIRO']);
-
-            renderSalesList(visibleSales);
-            calculateMpClosure();
-        }
-
-        function renderSalesList(sales) {
-            const listEl = document.getElementById('salesList');
-            if (!sales || sales.length === 0) {
-                const emptyText = roleMode === 'VENDEDOR'
-                    ? `Nenhuma venda registrada para "${getActiveSellerName()}" ainda.`
-                    : 'Nenhuma venda registrada nesta sala ainda.';
-                listEl.innerHTML = `
-                    <div class="text-center py-9 px-4 bg-white rounded-3xl border border-dashed border-stone-300">
-                        <div class="w-11 h-11 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto mb-2.5">
-                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                        </div>
-                        <p class="text-sm font-bold text-stone-700">${escapeHtml(emptyText)}</p>
-                        <p class="text-xs text-stone-400 mt-1">Selecione um produto acima para lançar uma venda.</p>
-                    </div>
-                `;
-                lucide.createIcons();
-                return;
             }
 
-            listEl.innerHTML = sales.map(sale => {
-                const dateObj = sale.createdAt ? new Date(sale.createdAt) : new Date();
-                const timeStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                const method = (sale.paymentMethod || 'PIX').toUpperCase();
-                const isCash = method === 'DINHEIRO';
+            function syncMpInputsFromState() {
+                const mpInitialInput = document.getElementById('mpInitialInput');
+                const mpFinalInput = document.getElementById('mpFinalInput');
+                if (document.activeElement !== mpInitialInput) {
+                    mpInitialInput.value = formatCentsToInputString(mpInitialCents);
+                }
+                if (document.activeElement !== mpFinalInput) {
+                    mpFinalInput.value = formatCentsToInputString(mpFinalCents);
+                }
+            }
 
-                const payTag = isCash
-                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Dinheiro</span>`
-                    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-mare-100 text-mare-800">${escapeHtml(method)}</span>`;
+            window.saveMpBalances = async function() {
+                if (roleMode !== 'GESTOR') return;
 
-                return `
-                    <div class="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-sm flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-gold-100 text-gold-900 font-extrabold text-sm flex items-center justify-center shrink-0">
-                                ${Number(sale.quantity) || 1}x
-                            </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <p class="font-bold text-stone-800 text-sm truncate">${escapeHtml(sale.product)}</p>
-                                    ${payTag}
-                                </div>
-                                <p class="text-[11px] text-stone-400 flex items-center gap-1.5 mt-0.5">
-                                    <span>${timeStr}</span>
-                                    <span>•</span>
-                                    <span class="font-medium text-stone-500 truncate">${escapeHtml(sale.seller || 'Vendedor')}</span>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <div class="text-right">
-                                <span class="font-extrabold text-stone-900 text-sm block">${formatCurrency(sale.totalPrice)}</span>
-                                ${(Number(sale.quantity) || 1) > 1 ? `<span class="text-[10px] text-stone-400 block">${formatCurrency(sale.unitPrice)} un.</span>` : ''}
-                            </div>
-                            <button type="button" onclick="confirmDeleteSale('${sale.id}', '${escapeHtml(sale.product)}')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        // --- Exclusão e Limpeza ---
-        window.confirmDeleteSale = function(saleId, productName) {
-            openConfirmModal(
-                "Excluir venda?",
-                `Remover "${productName}" da contagem?`,
-                async () => {
+                if (isCloudActive && db && currentUser && fbModules) {
                     try {
-                        if (isCloudActive && db && currentUser) {
-                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, saleId));
-                        } else {
-                            const roomData = ensureMemoryRoom(currentRoomCode);
-                            roomData.sales = roomData.sales.filter(s => s.id !== saleId);
-                            allRoomSales = [...roomData.sales];
-                            refreshDashboard();
-                        }
-                        showToast("Venda removida.");
+                        const configDocRef = fbModules.doc(db, 'artifacts', appId, 'public', 'data', 'config_' + currentRoomCode, 'mp_saldos');
+                        await fbModules.setDoc(configDocRef, {
+                            initialCents: mpInitialCents,
+                            finalCents: mpFinalCents,
+                            updatedAt: Date.now()
+                        });
+                        calculateMpClosure();
+                        showToast("Saldos salvos no Firestore!");
                     } catch (err) {
-                        console.error(err);
-                        showToast("Erro ao excluir venda.");
+                        console.error("Erro ao salvar saldos:", err);
+                        showToast("Erro ao salvar saldos.");
                     }
-                }
-            );
-        };
-
-        window.confirmClearAll = function() {
-            if (roleMode !== 'GESTOR') return;
-            if (allRoomSales.length === 0) {
-                showToast("Já não há vendas nesta sala.");
-                return;
-            }
-            openConfirmModal(
-                "Zerar vendas da sala?",
-                "Isso removerá todas as vendas lançadas nesta sala.",
-                async () => {
-                    try {
-                        if (isCloudActive && db && currentUser) {
-                            const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
-                            const snap = await getDocs(salesColRef);
-                            const jobs = [];
-                            snap.forEach(d => jobs.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, d.id))));
-                            await Promise.all(jobs);
-                        } else {
-                            const roomData = ensureMemoryRoom(currentRoomCode);
-                            roomData.sales = [];
-                            allRoomSales = [];
-                            refreshDashboard();
-                        }
-                        showToast("Vendas zeradas.");
-                    } catch (err) {
-                        console.error(err);
-                        showToast("Erro ao zerar vendas.");
-                    }
-                }
-            );
-        };
-
-        // --- Resumo WhatsApp ---
-        window.copySummaryToWhatsApp = function() {
-            const targetSales = getVisibleSales();
-            if (targetSales.length === 0 && (roleMode !== 'GESTOR' || mpFinalCents === 0)) {
-                showToast("Nenhuma venda para gerar resumo.");
-                return;
-            }
-
-            let total = 0;
-            let totalQty = 0;
-            let digitalTotal = 0;
-
-            const prodSummary = {
-                'COLAR': { qty: 0, val: 0 },
-                'COLAR DE BÚZIO': { qty: 0, val: 0 },
-                'PULSEIRA': { qty: 0, val: 0 },
-                'TORNOZELEIRA': { qty: 0, val: 0 },
-                'TORNOZELEIRA PANO': { qty: 0, val: 0 },
-                'OUTRO': { qty: 0, val: 0 }
-            };
-
-            const paySummary = {
-                'PIX': 0,
-                'QR CODE': 0,
-                'CARTÃO DE CRÉDITO': 0,
-                'CARTÃO DE DÉBITO': 0,
-                'DINHEIRO': 0
-            };
-
-            targetSales.forEach(s => {
-                const val = Number(s.totalPrice) || 0;
-                const qty = Number(s.quantity) || 1;
-                total += val;
-                totalQty += qty;
-
-                const method = (s.paymentMethod || 'PIX').toUpperCase();
-                if (isDigitalPayment(method)) digitalTotal += val;
-                if (paySummary[method] !== undefined) paySummary[method] += val;
-
-                const cat = (s.category || 'OUTRO').toUpperCase();
-                if (prodSummary[cat]) {
-                    prodSummary[cat].qty += qty;
-                    prodSummary[cat].val += val;
                 } else {
-                    prodSummary['OUTRO'].qty += qty;
-                    prodSummary['OUTRO'].val += val;
+                    const roomData = loadLocalRoomData(currentRoomCode);
+                    roomData.mpInitialCents = mpInitialCents;
+                    roomData.mpFinalCents = mpFinalCents;
+                    saveLocalRoomData(currentRoomCode, roomData);
+                    calculateMpClosure();
+                    showToast("Saldos salvos!");
                 }
-            });
+            };
 
-            const today = new Date().toLocaleDateString('pt-BR');
-            const escopoTexto = roleMode === 'VENDEDOR' ? `Vendedor: *${getActiveSellerName()}*` : `Visão: *Gestor (Todos)*`;
+            function calculateMpClosure() {
+                if (roleMode !== 'GESTOR') return;
 
-            let text = `🐚 *MARÉ DE BIJU — RESUMO (${today})* 🐚\n`;
-            text += `Sala: *${currentRoomCode}* | ${escopoTexto}\n\n`;
-            text += `*PRODUTOS:*\n`;
-            text += `• Colar: ${prodSummary['COLAR'].qty} — ${formatCurrency(prodSummary['COLAR'].val)}\n`;
-            text += `• Colar de Búzio: ${prodSummary['COLAR DE BÚZIO'].qty} — ${formatCurrency(prodSummary['COLAR DE BÚZIO'].val)}\n`;
-            text += `• Pulseira: ${prodSummary['PULSEIRA'].qty} — ${formatCurrency(prodSummary['PULSEIRA'].val)}\n`;
-            text += `• Tornozeleira: ${prodSummary['TORNOZELEIRA'].qty} — ${formatCurrency(prodSummary['TORNOZELEIRA'].val)}\n`;
-            text += `• Tornozeleira Pano: ${prodSummary['TORNOZELEIRA PANO'].qty} — ${formatCurrency(prodSummary['TORNOZELEIRA PANO'].val)}\n`;
-            if (prodSummary['OUTRO'].qty > 0) {
-                text += `• Outro: ${prodSummary['OUTRO'].qty} — ${formatCurrency(prodSummary['OUTRO'].val)}\n`;
-            }
+                let digitalTotal = 0;
+                let cashTotal = 0;
 
-            text += `\n*PAGAMENTOS:*\n`;
-            text += `• Pix: ${formatCurrency(paySummary['PIX'])}\n`;
-            text += `• QR Code: ${formatCurrency(paySummary['QR CODE'])}\n`;
-            text += `• Cartão de Crédito: ${formatCurrency(paySummary['CARTÃO DE CRÉDITO'])}\n`;
-            text += `• Cartão de Débito: ${formatCurrency(paySummary['CARTÃO DE DÉBITO'])}\n`;
-            text += `• Dinheiro: ${formatCurrency(paySummary['DINHEIRO'])}\n`;
+                allRoomSales.forEach(function(item) {
+                    const val = Number(item.totalPrice) || 0;
+                    const method = (item.paymentMethod || 'PIX').toUpperCase();
+                    if (isDigitalPayment(method)) {
+                        digitalTotal += val;
+                    } else {
+                        cashTotal += val;
+                    }
+                });
 
-            text += `\n📦 *Peças:* ${totalQty}\n`;
-            text += `💰 *TOTAL: ${formatCurrency(total)}*`;
-
-            if (roleMode === 'GESTOR' && (mpFinalCents > 0 || mpInitialCents > 0)) {
+                const grandTotal = digitalTotal + cashTotal;
                 const initialReais = mpInitialCents / 100;
                 const finalReais = mpFinalCents / 100;
-                const diff = Math.max(0, Number((finalReais - initialReais - digitalTotal).toFixed(2)));
-                text += `\n\n🏦 *FECHAMENTO*\n`;
-                text += `• Saldo Inicial: ${formatCurrency(initialReais)}\n`;
-                text += `• Saldo Final: ${formatCurrency(finalReais)}\n`;
-                text += `• Diferença: ${formatCurrency(diff)}`;
+
+                document.getElementById('mpOurSalesDisplay').textContent = formatCurrency(digitalTotal);
+                document.getElementById('cashOurSalesDisplay').textContent = formatCurrency(cashTotal);
+                document.getElementById('totalOurSalesSummary').textContent = formatCurrency(grandTotal);
+
+                const thirdPartyCard = document.getElementById('thirdPartyCard');
+                const thirdPartyDisplay = document.getElementById('thirdPartySalesDisplay');
+                const thirdPartyHint = document.getElementById('thirdPartyFormulaHint');
+
+                if (mpFinalCents === 0 && mpInitialCents === 0) {
+                    thirdPartyDisplay.textContent = "R$ 0,00";
+                    thirdPartyHint.textContent = "Preencha Saldo Inicial e Saldo Final para calcular a diferença.";
+                    thirdPartyCard.className = "bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5";
+                    thirdPartyDisplay.className = "text-3xl font-black text-amber-950 tracking-tight";
+                    return;
+                }
+
+                const diff = Number((finalReais - initialReais - digitalTotal).toFixed(2));
+                if (diff < -0.009) {
+                    thirdPartyDisplay.textContent = formatCurrency(diff);
+                    thirdPartyHint.textContent = "Saldo final menor que (Saldo Inicial + Vendas Digitais no app).";
+                    thirdPartyCard.className = "bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-1.5";
+                    thirdPartyDisplay.className = "text-3xl font-black text-rose-700 tracking-tight";
+                } else {
+                    thirdPartyDisplay.textContent = formatCurrency(Math.max(0, diff));
+                    thirdPartyHint.textContent = 'Cálculo: ' + formatCurrency(finalReais) + ' − ' + formatCurrency(initialReais) + ' − ' + formatCurrency(digitalTotal);
+                    thirdPartyCard.className = "bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5";
+                    thirdPartyDisplay.className = "text-3xl font-black text-amber-950 tracking-tight";
+                }
             }
 
-            copyTextToClipboard(text, "Resumo copiado para a área de transferência!");
-        };
+            window.addSale = async function() {
+                const priceInput = document.getElementById('priceInput');
+                if (currentPriceCents <= 0) {
+                    showToast("Digite o valor do produto!");
+                    priceInput.focus();
+                    return;
+                }
 
-        // --- Modais ---
-        window.openRoomModal = function() {
-            document.getElementById('roomModal').classList.remove('hidden');
-        };
+                let finalProductName = selectedProduct;
+                const category = selectedProduct;
 
-        window.closeRoomModal = function() {
-            document.getElementById('roomModal').classList.add('hidden');
-        };
+                if (selectedProduct === 'OUTRO') {
+                    const customVal = document.getElementById('customProductName').value.trim().toUpperCase();
+                    finalProductName = customVal || 'OUTRO';
+                }
 
-        window.copyRoomInvite = function() {
-            const msg = `🐚 *Maré de Biju*\nCódigo da Sala: *${currentRoomCode}*\nLink: ${window.location.href}`;
-            copyTextToClipboard(msg, "Código e link copiados!");
-        };
+                const sellerName = getActiveSellerName();
+                const unitPrice = currentPriceCents / 100;
+                const totalPrice = Number((unitPrice * currentQuantity).toFixed(2));
 
-        window.joinCustomRoom = function() {
-            const input = document.getElementById('joinRoomInput');
-            const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (code.length < 3) {
-                showToast("Digite um código com pelo menos 3 caracteres.");
-                return;
+                const salePayload = {
+                    product: finalProductName,
+                    category: category,
+                    paymentMethod: selectedPayment,
+                    unitPrice: unitPrice,
+                    quantity: currentQuantity,
+                    totalPrice: totalPrice,
+                    seller: sellerName,
+                    createdAt: Date.now()
+                };
+
+                const submitBtn = document.getElementById('submitSaleBtn');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-70');
+
+                try {
+                    if (isCloudActive && db && currentUser && fbModules) {
+                        const salesColRef = fbModules.collection(db, 'artifacts', appId, 'public', 'data', 'vendas_' + currentRoomCode);
+                        await fbModules.addDoc(salesColRef, salePayload);
+                    } else {
+                        const roomData = loadLocalRoomData(currentRoomCode);
+                        roomData.sales.unshift(Object.assign({
+                            id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)
+                        }, salePayload));
+                        saveLocalRoomData(currentRoomCode, roomData);
+                        allRoomSales = roomData.sales.slice();
+                        refreshDashboard();
+                    }
+
+                    currentPriceCents = 0;
+                    currentQuantity = 1;
+                    priceInput.value = '';
+                    document.getElementById('quantityDisplay').textContent = '1';
+                    if (selectedProduct === 'OUTRO') {
+                        document.getElementById('customProductName').value = '';
+                    }
+                    updateSubmitButtonLabel();
+                    showToast('+' + formatCurrency(totalPrice) + ' (' + finalProductName + ') registrado!');
+                } catch (err) {
+                    console.error("Erro ao adicionar venda:", err);
+                    showToast("Erro ao salvar venda.");
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-70');
+                }
+            };
+
+            function refreshDashboard() {
+                const visibleSales = getVisibleSales();
+
+                let totalRevenue = 0;
+                let totalItems = 0;
+                let digitalTotal = 0;
+                let cashTotal = 0;
+
+                const prodStats = {
+                    'COLAR': { qty: 0, val: 0 },
+                    'COLAR DE BÚZIO': { qty: 0, val: 0 },
+                    'PULSEIRA': { qty: 0, val: 0 },
+                    'TORNOZELEIRA': { qty: 0, val: 0 },
+                    'TORNOZELEIRA PANO': { qty: 0, val: 0 }
+                };
+
+                const payStats = {
+                    'PIX': 0,
+                    'QR CODE': 0,
+                    'CARTÃO DE CRÉDITO': 0,
+                    'CARTÃO DE DÉBITO': 0,
+                    'DINHEIRO': 0
+                };
+
+                visibleSales.forEach(function(item) {
+                    const itemTotal = Number(item.totalPrice) || 0;
+                    const itemQty = Number(item.quantity) || 1;
+                    totalRevenue += itemTotal;
+                    totalItems += itemQty;
+
+                    const cat = (item.category || item.product || '').toUpperCase();
+                    if (prodStats[cat]) {
+                        prodStats[cat].qty += itemQty;
+                        prodStats[cat].val += itemTotal;
+                    }
+
+                    const method = (item.paymentMethod || 'PIX').toUpperCase();
+                    if (isDigitalPayment(method)) {
+                        digitalTotal += itemTotal;
+                    } else {
+                        cashTotal += itemTotal;
+                    }
+
+                    if (payStats[method] !== undefined) {
+                        payStats[method] += itemTotal;
+                    }
+                });
+
+                document.getElementById('totalRevenueDisplay').textContent = formatCurrency(totalRevenue);
+                document.getElementById('totalItemsDisplay').textContent = totalItems;
+                document.getElementById('headerDigitalTotal').textContent = formatCurrency(digitalTotal);
+                document.getElementById('headerCashTotal').textContent = formatCurrency(cashTotal);
+
+                document.getElementById('qtyColar').textContent = prodStats['COLAR'].qty;
+                document.getElementById('valColar').textContent = formatCompactCurrency(prodStats['COLAR'].val);
+
+                document.getElementById('qtyBuzio').textContent = prodStats['COLAR DE BÚZIO'].qty;
+                document.getElementById('valBuzio').textContent = formatCompactCurrency(prodStats['COLAR DE BÚZIO'].val);
+
+                document.getElementById('qtyPulseira').textContent = prodStats['PULSEIRA'].qty;
+                document.getElementById('valPulseira').textContent = formatCompactCurrency(prodStats['PULSEIRA'].val);
+
+                document.getElementById('qtyTornozeleira').textContent = prodStats['TORNOZELEIRA'].qty;
+                document.getElementById('valTornozeleira').textContent = formatCompactCurrency(prodStats['TORNOZELEIRA'].val);
+
+                document.getElementById('qtyTornozeleiraPano').textContent = prodStats['TORNOZELEIRA PANO'].qty;
+                document.getElementById('valTornozeleiraPano').textContent = formatCompactCurrency(prodStats['TORNOZELEIRA PANO'].val);
+
+                document.getElementById('paySumPix').textContent = formatCurrency(payStats['PIX']);
+                document.getElementById('paySumQr').textContent = formatCurrency(payStats['QR CODE']);
+                document.getElementById('paySumCredito').textContent = formatCurrency(payStats['CARTÃO DE CRÉDITO']);
+                document.getElementById('paySumDebito').textContent = formatCurrency(payStats['CARTÃO DE DÉBITO']);
+                document.getElementById('paySumDinheiro').textContent = formatCurrency(payStats['DINHEIRO']);
+
+                renderSalesList(visibleSales);
+                calculateMpClosure();
             }
-            currentRoomCode = code;
-            updateRoomDisplay();
-            input.value = '';
-            closeRoomModal();
-            subscribeRoomData(currentRoomCode);
-            showToast(`Sala alterada para ${currentRoomCode}.`);
-        };
 
-        window.createNewRandomRoom = function() {
-            currentRoomCode = generateRoomCode();
-            updateRoomDisplay();
-            closeRoomModal();
-            subscribeRoomData(currentRoomCode);
-            showToast(`Nova sala criada: ${currentRoomCode}`);
-        };
-
-        window.openFirebaseModal = function() {
-            document.getElementById('firebaseModal').classList.remove('hidden');
-        };
-
-        window.closeFirebaseModal = function() {
-            document.getElementById('firebaseModal').classList.add('hidden');
-        };
-
-        window.useLocalFallbackMode = function() {
-            closeFirebaseModal();
-            activateLocalFallback(true);
-        };
-
-        window.applyFirebaseConfigFromModal = async function() {
-            const rawText = document.getElementById('firebaseJsonInput').value.trim();
-            if (!rawText) {
-                showToast("Cole o JSON de configuração do Firebase.");
-                return;
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
             }
-            try {
-                const parsed = JSON.parse(rawText);
-                await connectToFirestore(parsed);
-                closeFirebaseModal();
-                showToast("Conectado ao Firebase Firestore!");
-            } catch (err) {
-                console.error(err);
-                showToast("JSON inválido ou erro ao conectar ao Firestore.");
+
+            function renderSalesList(sales) {
+                const listEl = document.getElementById('salesList');
+                if (!sales || sales.length === 0) {
+                    const emptyText = roleMode === 'VENDEDOR'
+                        ? 'Nenhuma venda registrada para "' + getActiveSellerName() + '" ainda.'
+                        : 'Nenhuma venda registrada nesta sala ainda.';
+                    listEl.innerHTML =
+                        '<div class="text-center py-9 px-4 bg-white rounded-3xl border border-dashed border-stone-300">' +
+                            '<div class="w-11 h-11 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto mb-2.5">' +
+                                '<i data-lucide="shopping-bag" class="w-5 h-5"></i>' +
+                            '</div>' +
+                            '<p class="text-sm font-bold text-stone-700">' + escapeHtml(emptyText) + '</p>' +
+                            '<p class="text-xs text-stone-400 mt-1">Selecione um produto acima para lançar uma venda.</p>' +
+                        '</div>';
+                    renderIconsSafe();
+                    return;
+                }
+
+                listEl.innerHTML = sales.map(function(sale) {
+                    const dateObj = sale.createdAt ? new Date(sale.createdAt) : new Date();
+                    const timeStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    const method = (sale.paymentMethod || 'PIX').toUpperCase();
+                    const isCash = method === 'DINHEIRO';
+
+                    const payTag = isCash
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Dinheiro</span>'
+                        : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-mare-100 text-mare-800">' + escapeHtml(method) + '</span>';
+
+                    const unitHint = (Number(sale.quantity) || 1) > 1
+                        ? '<span class="text-[10px] text-stone-400 block">' + formatCurrency(sale.unitPrice) + ' un.</span>'
+                        : '';
+
+                    return '<div class="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-sm flex items-center justify-between gap-3">' +
+                        '<div class="flex items-center gap-3 min-w-0">' +
+                            '<div class="w-10 h-10 rounded-xl bg-gold-100 text-gold-900 font-extrabold text-sm flex items-center justify-center shrink-0">' +
+                                (Number(sale.quantity) || 1) + 'x' +
+                            '</div>' +
+                            '<div class="min-w-0">' +
+                                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                                    '<p class="font-bold text-stone-800 text-sm truncate">' + escapeHtml(sale.product) + '</p>' +
+                                    payTag +
+                                '</div>' +
+                                '<p class="text-[11px] text-stone-400 flex items-center gap-1.5 mt-0.5">' +
+                                    '<span>' + timeStr + '</span>' +
+                                    '<span>•</span>' +
+                                    '<span class="font-medium text-stone-500 truncate">' + escapeHtml(sale.seller || 'Vendedor') + '</span>' +
+                                '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-2 shrink-0">' +
+                            '<div class="text-right">' +
+                                '<span class="font-extrabold text-stone-900 text-sm block">' + formatCurrency(sale.totalPrice) + '</span>' +
+                                unitHint +
+                            '</div>' +
+                            '<button type="button" onclick="window.confirmDeleteSale(\'' + sale.id + '\', \'' + escapeHtml(sale.product) + '\')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">' +
+                                '<i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+
+                renderIconsSafe();
             }
-        };
 
-        let pendingConfirmCallback = null;
-
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            pendingConfirmCallback = onConfirm;
-            document.getElementById('confirmModal').classList.remove('hidden');
-        }
-
-        window.closeConfirmModal = function() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            pendingConfirmCallback = null;
-        };
-
-        document.getElementById('confirmActionBtn').addEventListener('click', async () => {
-            const cb = pendingConfirmCallback;
-            closeConfirmModal();
-            if (cb) await cb();
-        });
-
-        function copyTextToClipboard(text, successMsg) {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.left = "-9999px";
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg);
-            } catch (e) {
-                showToast("Não foi possível copiar.");
+            function openConfirmModal(title, message, onConfirm) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = message;
+                pendingConfirmCallback = onConfirm;
+                document.getElementById('confirmModal').classList.remove('hidden');
             }
-            document.body.removeChild(ta);
-        }
 
-        let toastTimer = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = msg;
-            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
-                toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 2800);
-        }
+            window.closeConfirmModal = function() {
+                document.getElementById('confirmModal').classList.add('hidden');
+                pendingConfirmCallback = null;
+            };
 
-        window.addEventListener('DOMContentLoaded', initApp);
+            window.confirmDeleteSale = function(saleId, productName) {
+                openConfirmModal(
+                    "Excluir venda?",
+                    'Remover "' + productName + '" da contagem?',
+                    async function() {
+                        try {
+                            if (isCloudActive && db && currentUser && fbModules) {
+                                await fbModules.deleteDoc(fbModules.doc(db, 'artifacts', appId, 'public', 'data', 'vendas_' + currentRoomCode, saleId));
+                            } else {
+                                const roomData = loadLocalRoomData(currentRoomCode);
+                                roomData.sales = roomData.sales.filter(function(s) { return s.id !== saleId; });
+                                saveLocalRoomData(currentRoomCode, roomData);
+                                allRoomSales = roomData.sales.slice();
+                                refreshDashboard();
+                            }
+                            showToast("Venda removida.");
+                        } catch (err) {
+                            console.error(err);
+                            showToast("Erro ao excluir venda.");
+                        }
+                    }
+                );
+            };
+
+            window.confirmClearAll = function() {
+                if (roleMode !== 'GESTOR') return;
+                if (allRoomSales.length === 0) {
+                    showToast("Já não há vendas nesta sala.");
+                    return;
+                }
+                openConfirmModal(
+                    "Zerar vendas da sala?",
+                    "Isso removerá todas as vendas lançadas nesta sala.",
+                    async function() {
+                        try {
+                            if (isCloudActive && db && currentUser && fbModules) {
+                                const salesColRef = fbModules.collection(db, 'artifacts', appId, 'public', 'data', 'vendas_' + currentRoomCode);
+                                const snap = await fbModules.getDocs(salesColRef);
+                                const jobs = [];
+                                snap.forEach(function(d) {
+                                    jobs.push(fbModules.deleteDoc(fbModules.doc(db, 'artifacts', appId, 'public', 'data', 'vendas_' + currentRoomCode, d.id)));
+                                });
+                                await Promise.all(jobs);
+                            } else {
+                                const roomData = loadLocalRoomData(currentRoomCode);
+                                roomData.sales = [];
+                                saveLocalRoomData(currentRoomCode, roomData);
+                                allRoomSales = [];
+                                refreshDashboard();
+                            }
+                            showToast("Vendas zeradas.");
+                        } catch (err) {
+                            console.error(err);
+                            showToast("Erro ao zerar vendas.");
+                        }
+                    }
+                );
+            };
+
+            window.copySummaryToWhatsApp = function() {
+                const targetSales = getVisibleSales();
+                if (targetSales.length === 0 && (roleMode !== 'GESTOR' || mpFinalCents === 0)) {
+                    showToast("Nenhuma venda para gerar resumo.");
+                    return;
+                }
+
+                let total = 0;
+                let totalQty = 0;
+                let digitalTotal = 0;
+
+                const prodSummary = {
+                    'COLAR': { qty: 0, val: 0 },
+                    'COLAR DE BÚZIO': { qty: 0, val: 0 },
+                    'PULSEIRA': { qty: 0, val: 0 },
+                    'TORNOZELEIRA': { qty: 0, val: 0 },
+                    'TORNOZELEIRA PANO': { qty: 0, val: 0 },
+                    'OUTRO': { qty: 0, val: 0 }
+                };
+
+                const paySummary = {
+                    'PIX': 0,
+                    'QR CODE': 0,
+                    'CARTÃO DE CRÉDITO': 0,
+                    'CARTÃO DE DÉBITO': 0,
+                    'DINHEIRO': 0
+                };
+
+                targetSales.forEach(function(s) {
+                    const val = Number(s.totalPrice) || 0;
+                    const qty = Number(s.quantity) || 1;
+                    total += val;
+                    totalQty += qty;
+
+                    const method = (s.paymentMethod || 'PIX').toUpperCase();
+                    if (isDigitalPayment(method)) digitalTotal += val;
+                    if (paySummary[method] !== undefined) paySummary[method] += val;
+
+                    const cat = (s.category || 'OUTRO').toUpperCase();
+                    if (prodSummary[cat]) {
+                        prodSummary[cat].qty += qty;
+                        prodSummary[cat].val += val;
+                    } else {
+                        prodSummary['OUTRO'].qty += qty;
+                        prodSummary['OUTRO'].val += val;
+                    }
+                });
+
+                const today = new Date().toLocaleDateString('pt-BR');
+                const escopoTexto = roleMode === 'VENDEDOR' ? 'Vendedor: *' + getActiveSellerName() + '*' : 'Visão: *Gestor (Todos)*';
+
+                let text = '🐚 *MARÉ DE BIJU — RESUMO (' + today + ')* 🐚\n';
+                text += 'Sala: *' + currentRoomCode + '* | ' + escopoTexto + '\n\n';
+                text += '*PRODUTOS:*\n';
+                text += '• Colar: ' + prodSummary['COLAR'].qty + ' — ' + formatCurrency(prodSummary['COLAR'].val) + '\n';
+                text += '• Colar de Búzio: ' + prodSummary['COLAR DE BÚZIO'].qty + ' — ' + formatCurrency(prodSummary['COLAR DE BÚZIO'].val) + '\n';
+                text += '• Pulseira: ' + prodSummary['PULSEIRA'].qty + ' — ' + formatCurrency(prodSummary['PULSEIRA'].val) + '\n';
+                text += '• Tornozeleira: ' + prodSummary['TORNOZELEIRA'].qty + ' — ' + formatCurrency(prodSummary['TORNOZELEIRA'].val) + '\n';
+                text += '• Tornozeleira Pano: ' + prodSummary['TORNOZELEIRA PANO'].qty + ' — ' + formatCurrency(prodSummary['TORNOZELEIRA PANO'].val) + '\n';
+                if (prodSummary['OUTRO'].qty > 0) {
+                    text += '• Outro: ' + prodSummary['OUTRO'].qty + ' — ' + formatCurrency(prodSummary['OUTRO'].val) + '\n';
+                }
+
+                text += '\n*PAGAMENTOS:*\n';
+                text += '• Pix: ' + formatCurrency(paySummary['PIX']) + '\n';
+                text += '• QR Code: ' + formatCurrency(paySummary['QR CODE']) + '\n';
+                text += '• Cartão de Crédito: ' + formatCurrency(paySummary['CARTÃO DE CRÉDITO']) + '\n';
+                text += '• Cartão de Débito: ' + formatCurrency(paySummary['CARTÃO DE DÉBITO']) + '\n';
+                text += '• Dinheiro: ' + formatCurrency(paySummary['DINHEIRO']) + '\n';
+
+                text += '\n📦 *Peças:* ' + totalQty + '\n';
+                text += '💰 *TOTAL: ' + formatCurrency(total) + '*';
+
+                if (roleMode === 'GESTOR' && (mpFinalCents > 0 || mpInitialCents > 0)) {
+                    const initialReais = mpInitialCents / 100;
+                    const finalReais = mpFinalCents / 100;
+                    const diff = Math.max(0, Number((finalReais - initialReais - digitalTotal).toFixed(2)));
+                    text += '\n\n🏦 *FECHAMENTO*\n';
+                    text += '• Saldo Inicial: ' + formatCurrency(initialReais) + '\n';
+                    text += '• Saldo Final: ' + formatCurrency(finalReais) + '\n';
+                    text += '• Diferença: ' + formatCurrency(diff);
+                }
+
+                copyTextToClipboard(text, "Resumo copiado!");
+            };
+
+            window.openRoomModal = function() {
+                document.getElementById('roomModal').classList.remove('hidden');
+            };
+
+            window.closeRoomModal = function() {
+                document.getElementById('roomModal').classList.add('hidden');
+            };
+
+            window.copyRoomInvite = function() {
+                const msg = '🐚 *Maré de Biju*\nCódigo da Sala: *' + currentRoomCode + '*\nLink: ' + window.location.href;
+                copyTextToClipboard(msg, "Código e link copiados!");
+            };
+
+            window.joinCustomRoom = function() {
+                const input = document.getElementById('joinRoomInput');
+                const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if (code.length < 3) {
+                    showToast("Digite um código com pelo menos 3 caracteres.");
+                    return;
+                }
+                currentRoomCode = code;
+                try { localStorage.setItem('mare_saved_room', currentRoomCode); } catch (e) {}
+                updateRoomDisplay();
+                input.value = '';
+                window.closeRoomModal();
+                subscribeRoomData(currentRoomCode);
+                showToast('Sala alterada para ' + currentRoomCode + '.');
+            };
+
+            window.createNewRandomRoom = function() {
+                currentRoomCode = generateRoomCode();
+                try { localStorage.setItem('mare_saved_room', currentRoomCode); } catch (e) {}
+                updateRoomDisplay();
+                window.closeRoomModal();
+                subscribeRoomData(currentRoomCode);
+                showToast('Nova sala criada: ' + currentRoomCode);
+            };
+
+            window.openFirebaseModal = function() {
+                try {
+                    document.getElementById('firebaseJsonInput').value = localStorage.getItem('mare_firebase_cfg') || '';
+                } catch (e) {}
+                document.getElementById('firebaseModal').classList.remove('hidden');
+            };
+
+            window.closeFirebaseModal = function() {
+                document.getElementById('firebaseModal').classList.add('hidden');
+            };
+
+            window.useLocalFallbackMode = function() {
+                try { localStorage.removeItem('mare_firebase_cfg'); } catch (e) {}
+                window.closeFirebaseModal();
+                activateLocalFallback(true);
+            };
+
+            window.applyFirebaseConfigFromModal = async function() {
+                const rawText = document.getElementById('firebaseJsonInput').value.trim();
+                if (!rawText) {
+                    showToast("Cole o JSON de configuração do Firebase.");
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(rawText);
+                    await connectToFirestore(parsed);
+                    try { localStorage.setItem('mare_firebase_cfg', rawText); } catch (e) {}
+                    window.closeFirebaseModal();
+                    showToast("Conectado ao Firebase Firestore!");
+                } catch (err) {
+                    console.error(err);
+                    showToast("JSON inválido ou erro ao conectar ao Firestore.");
+                }
+            };
+
+            function copyTextToClipboard(text, successMsg) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function() {
+                        showToast(successMsg);
+                    }).catch(function() {
+                        fallbackCopy(text, successMsg);
+                    });
+                } else {
+                    fallbackCopy(text, successMsg);
+                }
+            }
+
+            function fallbackCopy(text, successMsg) {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (e) {
+                    showToast("Não foi possível copiar.");
+                }
+                document.body.removeChild(ta);
+            }
+
+            function initApp() {
+                renderIconsSafe();
+
+                let roomFromUrl = '';
+                let sellerFromUrl = '';
+                let gestorFromUrl = '';
+
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    roomFromUrl = (urlParams.get('sala') || '').trim();
+                    sellerFromUrl = (urlParams.get('vendedor') || '').trim();
+                    gestorFromUrl = (urlParams.get('gestor') || '').trim();
+                } catch (e) {}
+
+                if (roomFromUrl.length >= 3) {
+                    currentRoomCode = roomFromUrl.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                } else {
+                    try {
+                        currentRoomCode = localStorage.getItem('mare_saved_room') || 'MARE01';
+                    } catch (e) {
+                        currentRoomCode = 'MARE01';
+                    }
+                }
+
+                try { localStorage.setItem('mare_saved_room', currentRoomCode); } catch (e) {}
+                updateRoomDisplay();
+
+                const sellerInput = document.getElementById('sellerNameInput');
+                let savedSeller = 'Alex';
+                try { savedSeller = localStorage.getItem('mare_saved_seller') || 'Alex'; } catch (e) {}
+                sellerInput.value = savedSeller;
+
+                if (sellerFromUrl) {
+                    isRoleLockedByUrl = true;
+                    sellerInput.value = sellerFromUrl;
+                    sellerInput.disabled = true;
+                    sellerInput.classList.add('text-mare-900', 'cursor-not-allowed');
+                    try { localStorage.setItem('mare_saved_seller', sellerFromUrl); } catch (e) {}
+                    document.getElementById('roleSelectorBox').classList.add('hidden');
+                    document.getElementById('lockedRoleBanner').classList.remove('hidden');
+                    document.getElementById('lockedRoleText').textContent = 'Vendedor (' + sellerFromUrl + ')';
+                    window.setRoleMode('VENDEDOR', true);
+                } else if (gestorFromUrl === '1') {
+                    isRoleLockedByUrl = true;
+                    document.getElementById('roleSelectorBox').classList.add('hidden');
+                    document.getElementById('lockedRoleBanner').classList.remove('hidden');
+                    document.getElementById('lockedRoleText').textContent = 'Gestor';
+                    window.setRoleMode('GESTOR', true);
+                } else {
+                    let savedRole = 'GESTOR';
+                    try {
+                        savedRole = localStorage.getItem('mare_saved_role') === 'VENDEDOR' ? 'VENDEDOR' : 'GESTOR';
+                    } catch (e) {}
+                    window.setRoleMode(savedRole, true);
+                }
+
+                sellerInput.addEventListener('input', function(e) {
+                    if (!isRoleLockedByUrl) {
+                        try { localStorage.setItem('mare_saved_seller', e.target.value); } catch (err) {}
+                    }
+                    updateActiveSellerScopeLabel();
+                    if (roleMode === 'VENDEDOR') {
+                        refreshDashboard();
+                    }
+                });
+
+                document.getElementById('priceInput').addEventListener('input', function(e) {
+                    const digits = e.target.value.replace(/\D/g, '');
+                    currentPriceCents = digits ? parseInt(digits, 10) : 0;
+                    e.target.value = formatCentsToInputString(currentPriceCents);
+                    updateSubmitButtonLabel();
+                });
+
+                document.getElementById('mpInitialInput').addEventListener('input', function(e) {
+                    const digits = e.target.value.replace(/\D/g, '');
+                    mpInitialCents = digits ? parseInt(digits, 10) : 0;
+                    e.target.value = formatCentsToInputString(mpInitialCents);
+                    calculateMpClosure();
+                });
+
+                document.getElementById('mpFinalInput').addEventListener('input', function(e) {
+                    const digits = e.target.value.replace(/\D/g, '');
+                    mpFinalCents = digits ? parseInt(digits, 10) : 0;
+                    e.target.value = formatCentsToInputString(mpFinalCents);
+                    calculateMpClosure();
+                });
+
+                document.getElementById('confirmActionBtn').addEventListener('click', async function() {
+                    const cb = pendingConfirmCallback;
+                    window.closeConfirmModal();
+                    if (cb) await cb();
+                });
+
+                let savedCfg = null;
+                try { savedCfg = localStorage.getItem('mare_firebase_cfg'); } catch (e) {}
+                if (savedCfg) {
+                    connectToFirestore(JSON.parse(savedCfg)).catch(function(e) {
+                        console.warn("Fallback local acionado:", e);
+                        activateLocalFallback(false);
+                    });
+                } else {
+                    activateLocalFallback(false);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
     </script>
 </body>
 </html>
