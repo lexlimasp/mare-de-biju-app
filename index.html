@@ -119,7 +119,7 @@
                         <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                         <div class="text-left">
                             <span id="syncModeLabel" class="text-[9px] text-sky-200 uppercase block leading-none">Local</span>
-                            <span id="headerRoomCode" class="font-extrabold text-gold-300 tracking-wider">...</span>
+                            <span id="headerRoomCode" class="font-extrabold text-gold-300 tracking-wider">MARE01</span>
                         </div>
                         <i data-lucide="users" class="w-4 h-4 text-gold-300"></i>
                     </button>
@@ -148,7 +148,7 @@
                 </span>
             </div>
 
-            <!-- Card Principal de Resumo (Adapta-se a Gestor ou Vendedor) -->
+            <!-- Card Principal de Resumo -->
             <div class="bg-gradient-to-br from-gold-500 via-gold-600 to-amber-700 rounded-2xl p-4 shadow-lg text-white relative overflow-hidden border border-gold-300/30">
                 <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/15 rounded-full blur-xl pointer-events-none"></div>
 
@@ -559,7 +559,7 @@
 
                 <div class="bg-gold-50 border border-gold-200 rounded-2xl p-4 text-center space-y-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-gold-700 block">Código da Sala Atual</span>
-                    <div id="modalRoomCodeDisplay" class="text-3xl font-black tracking-widest text-mare-950 select-all">------</div>
+                    <div id="modalRoomCodeDisplay" class="text-3xl font-black tracking-widest text-mare-950 select-all">MARE01</div>
                     <button type="button" onclick="copyRoomInvite()" class="w-full py-3 rounded-xl bg-gold-600 hover:bg-gold-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
                         <i data-lucide="copy" class="w-4 h-4"></i>
                         Copiar Código e Link
@@ -582,7 +582,7 @@
             </div>
         </div>
 
-        <!-- Modal de Configuração Firebase Firestore (com Fallback Local) -->
+        <!-- Modal de Configuração Firebase Firestore -->
         <div id="firebaseModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4 shadow-2xl safe-bottom max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between">
@@ -596,7 +596,7 @@
                 </div>
 
                 <p class="text-xs text-stone-600 leading-relaxed">
-                    Sem chaves configuradas, o app funciona em <strong>Modo Local Instantâneo</strong> neste navegador para testes imediatos. Cole um objeto JSON do Firebase para sincronizar via <strong>Firestore</strong> entre aparelhos.
+                    Sem chaves configuradas, o app funciona em <strong>Modo Local Persistente</strong> neste navegador. Cole um objeto JSON do Firebase para sincronizar via <strong>Firestore</strong> entre aparelhos.
                 </p>
 
                 <div>
@@ -639,15 +639,9 @@
 
     </div>
 
-    <!-- Lógica Completa: Firestore + Fallback Local + Perfis Gestor/Vendedor + Trava por URL -->
-    <script type="module">
-        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mare-de-biju-app';
-        const envFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config ? JSON.parse(__firebase_config) : null;
-
+    <script>
+        const appId = 'mare-de-biju-app';
+        let fbModules = null;
         let db = null;
         let auth = null;
         let currentUser = null;
@@ -655,9 +649,8 @@
         let unsubscribeSales = null;
         let unsubscribeConfig = null;
 
-        const memoryRooms = {};
-        let currentRoomCode = '';
-        let roleMode = 'GESTOR'; // 'GESTOR' | 'VENDEDOR'
+        let currentRoomCode = 'MARE01';
+        let roleMode = 'GESTOR';
         let isRoleLockedByUrl = false;
         let selectedProduct = 'COLAR';
         let selectedPayment = 'PIX';
@@ -667,17 +660,35 @@
         let mpInitialCents = 0;
         let mpFinalCents = 0;
 
-        lucide.createIcons();
-
-        function ensureMemoryRoom(roomCode) {
-            if (!memoryRooms[roomCode]) {
-                memoryRooms[roomCode] = {
-                    sales: [],
-                    mpInitialCents: 0,
-                    mpFinalCents: 0
-                };
+        function renderIconsSafe() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
             }
-            return memoryRooms[roomCode];
+        }
+
+        function getLocalStorageRoomKey(roomCode) {
+            return `mare_local_room_${roomCode}`;
+        }
+
+        function loadLocalRoomData(roomCode) {
+            try {
+                const raw = localStorage.getItem(getLocalStorageRoomKey(roomCode));
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+                        mpInitialCents: Number(parsed.mpInitialCents) || 0,
+                        mpFinalCents: Number(parsed.mpFinalCents) || 0
+                    };
+                }
+            } catch (e) {}
+            return { sales: [], mpInitialCents: 0, mpFinalCents: 0 };
+        }
+
+        function saveLocalRoomData(roomCode, data) {
+            try {
+                localStorage.setItem(getLocalStorageRoomKey(roomCode), JSON.stringify(data));
+            } catch (e) {}
         }
 
         function generateRoomCode() {
@@ -699,15 +710,12 @@
                 roomFromUrl = (urlParams.get('sala') || '').trim();
                 sellerFromUrl = (urlParams.get('vendedor') || '').trim();
                 gestorFromUrl = (urlParams.get('gestor') || '').trim();
-            } catch (e) {
-                // Ignorado em ambientes restritos
-            }
+            } catch (e) {}
 
             if (roomFromUrl.length >= 3) {
                 currentRoomCode = roomFromUrl.toUpperCase().replace(/[^A-Z0-9]/g, '');
             } else {
-                const savedRoom = localStorage.getItem('mare_saved_room');
-                currentRoomCode = savedRoom || 'MARE01';
+                currentRoomCode = localStorage.getItem('mare_saved_room') || 'MARE01';
             }
 
             localStorage.setItem('mare_saved_room', currentRoomCode);
@@ -726,19 +734,17 @@
                 document.getElementById('roleSelectorBox').classList.add('hidden');
                 document.getElementById('lockedRoleBanner').classList.remove('hidden');
                 document.getElementById('lockedRoleText').textContent = `Vendedor (${sellerFromUrl})`;
-                window.setRoleMode('VENDEDOR', true);
+                setRoleMode('VENDEDOR', true);
             } else if (gestorFromUrl === '1') {
                 isRoleLockedByUrl = true;
                 document.getElementById('roleSelectorBox').classList.add('hidden');
                 document.getElementById('lockedRoleBanner').classList.remove('hidden');
                 document.getElementById('lockedRoleText').textContent = 'Gestor';
-                window.setRoleMode('GESTOR', true);
+                setRoleMode('GESTOR', true);
             } else {
                 const savedRole = localStorage.getItem('mare_saved_role') === 'VENDEDOR' ? 'VENDEDOR' : 'GESTOR';
-                window.setRoleMode(savedRole, true);
+                setRoleMode(savedRole, true);
             }
-
-            lucide.createIcons();
         }
 
         function updateRoomDisplay() {
@@ -748,16 +754,14 @@
                 const newUrl = new URL(window.location.href);
                 newUrl.searchParams.set('sala', currentRoomCode);
                 window.history.replaceState({}, '', newUrl);
-            } catch (e) {
-                // Ignorado em ambientes restritos
-            }
+            } catch (e) {}
         }
 
         function setConnectionBadge(mode, text) {
             const dot = document.getElementById('connectionDot');
             const label = document.getElementById('syncModeLabel');
             label.textContent = text;
-            dot.classList.remove('bg-amber-400', 'bg-emerald-400', 'bg-rose-500', 'animate-pulse');
+            dot.classList.remove('bg-amber-400', 'bg-emerald-400', 'bg-rose-500');
 
             if (mode === 'cloud') {
                 dot.classList.add('bg-emerald-400');
@@ -768,30 +772,37 @@
             }
         }
 
+        async function loadFirebaseSdk() {
+            if (fbModules) return fbModules;
+            const [appMod, authMod, fsMod] = await Promise.all([
+                import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+                import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+                import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+            ]);
+            fbModules = { ...appMod, ...authMod, ...fsMod };
+            return fbModules;
+        }
+
         async function connectToFirestore(configObj) {
             if (!configObj || !configObj.apiKey || !configObj.projectId) {
                 throw new Error("Configuração Firebase incompleta.");
             }
 
+            const sdk = await loadFirebaseSdk();
+
             if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
             if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
 
-            for (const existingApp of getApps()) {
-                await deleteApp(existingApp);
+            for (const existingApp of sdk.getApps()) {
+                await sdk.deleteApp(existingApp);
             }
 
-            const app = initializeApp(configObj);
-            auth = getAuth(app);
-            db = getFirestore(app);
+            const app = sdk.initializeApp(configObj);
+            auth = sdk.getAuth(app);
+            db = sdk.getFirestore(app);
 
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                currentUser = cred.user;
-            } else {
-                const cred = await signInAnonymously(auth);
-                currentUser = cred.user;
-            }
-
+            const cred = await sdk.signInAnonymously(auth);
+            currentUser = cred.user;
             isCloudActive = true;
             setConnectionBadge('cloud', 'Cloud');
             subscribeRoomData(currentRoomCode);
@@ -807,14 +818,14 @@
             setConnectionBadge('local', 'Local');
             subscribeRoomData(currentRoomCode);
             if (notify) {
-                showToast("Modo Local ativado para testes imediatos.");
+                showToast("Modo Local ativado.");
             }
         }
 
         function subscribeRoomData(roomCode) {
-            if (isCloudActive && db && currentUser) {
-                const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${roomCode}`);
-                unsubscribeSales = onSnapshot(salesColRef, (snapshot) => {
+            if (isCloudActive && db && currentUser && fbModules) {
+                const salesColRef = fbModules.collection(db, 'artifacts', appId, 'public', 'data', `vendas_${roomCode}`);
+                unsubscribeSales = fbModules.onSnapshot(salesColRef, (snapshot) => {
                     const items = [];
                     snapshot.forEach((docSnap) => {
                         items.push({ id: docSnap.id, ...docSnap.data() });
@@ -828,8 +839,8 @@
                     showToast("Erro na leitura do Firestore.");
                 });
 
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `config_${roomCode}`, 'mp_saldos');
-                unsubscribeConfig = onSnapshot(configDocRef, (docSnap) => {
+                const configDocRef = fbModules.doc(db, 'artifacts', appId, 'public', 'data', `config_${roomCode}`, 'mp_saldos');
+                unsubscribeConfig = fbModules.onSnapshot(configDocRef, (docSnap) => {
                     if (docSnap.exists()) {
                         const data = docSnap.data();
                         mpInitialCents = Number(data.initialCents) || 0;
@@ -840,30 +851,15 @@
                     }
                     syncMpInputsFromState();
                     calculateMpClosure();
-                }, (error) => {
-                    console.error("Erro Firestore saldos:", error);
                 });
             } else {
-                const roomData = ensureMemoryRoom(roomCode);
+                const roomData = loadLocalRoomData(roomCode);
                 allRoomSales = [...roomData.sales].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 mpInitialCents = roomData.mpInitialCents || 0;
                 mpFinalCents = roomData.mpFinalCents || 0;
                 syncMpInputsFromState();
                 refreshDashboard();
             }
-        }
-
-        async function initApp() {
-            initRoomAndRoleFromUrl();
-            if (envFirebaseConfig && envFirebaseConfig.apiKey && envFirebaseConfig.projectId) {
-                try {
-                    await connectToFirestore(envFirebaseConfig);
-                    return;
-                } catch (e) {
-                    console.warn("Fallback local acionado:", e);
-                }
-            }
-            activateLocalFallback(false);
         }
 
         // --- Perfis: Gestor vs Vendedor ---
@@ -884,7 +880,7 @@
             return allRoomSales.filter(sale => normalizeName(sale.seller) === target);
         }
 
-        window.setRoleMode = function(newRole, silent = false) {
+        function setRoleMode(newRole, silent = false) {
             roleMode = newRole;
             if (!isRoleLockedByUrl) {
                 localStorage.setItem('mare_saved_role', newRole);
@@ -908,7 +904,7 @@
             } else {
                 btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
                 btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
-                window.switchTab('vendas');
+                switchTab('vendas');
                 tabsContainer.classList.add('hidden');
                 sellerNotice.classList.remove('hidden');
                 clearAllBtn.classList.add('hidden');
@@ -920,7 +916,7 @@
             if (!silent) {
                 refreshDashboard();
             }
-        };
+        }
 
         function updateActiveSellerScopeLabel() {
             const labelEl = document.getElementById('activeSellerScopeName');
@@ -932,17 +928,7 @@
             }
         }
 
-        document.getElementById('sellerNameInput').addEventListener('input', (e) => {
-            if (!isRoleLockedByUrl) {
-                localStorage.setItem('mare_saved_seller', e.target.value);
-            }
-            updateActiveSellerScopeLabel();
-            if (roleMode === 'VENDEDOR') {
-                refreshDashboard();
-            }
-        });
-
-        window.switchTab = function(tabName) {
+        function switchTab(tabName) {
             if (tabName === 'fechamento' && roleMode !== 'GESTOR') {
                 showToast("Fechamento disponível apenas no Modo Gestor.");
                 return;
@@ -964,19 +950,19 @@
                 btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
                 calculateMpClosure();
             }
-        };
+        }
 
         // --- Produtos e Pagamentos ---
         function isDigitalPayment(method) {
             return (method || 'PIX').toUpperCase() !== 'DINHEIRO';
         }
 
-        window.selectProduct = function(product) {
+        function selectProduct(product) {
             selectedProduct = product;
             const buttons = document.querySelectorAll('.product-btn');
             buttons.forEach(btn => {
                 const isTarget = btn.getAttribute('data-product') === product;
-                const icon = btn.querySelector('svg');
+                const icon = btn.querySelector('svg, i');
                 if (isTarget) {
                     btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-gold-500 bg-gold-50 text-gold-900 transition active:scale-95';
                     if (icon) {
@@ -999,9 +985,9 @@
             } else {
                 customContainer.classList.add('hidden');
             }
-        };
+        }
 
-        window.selectPaymentMethod = function(method) {
+        function selectPaymentMethod(method) {
             selectedPayment = method;
             const buttons = document.querySelectorAll('.payment-btn');
             const badge = document.getElementById('paymentDestinationBadge');
@@ -1018,7 +1004,7 @@
                 const btnMethod = btn.getAttribute('data-payment');
                 const isTarget = btnMethod === method;
                 const isCashBtn = btnMethod === 'DINHEIRO';
-                const icon = btn.querySelector('svg');
+                const icon = btn.querySelector('svg, i');
 
                 if (isTarget) {
                     if (isCashBtn) {
@@ -1035,7 +1021,7 @@
                     if (icon) { icon.classList.remove('text-mare-600', 'text-emerald-600'); icon.classList.add('text-stone-500'); }
                 }
             });
-        };
+        }
 
         // --- Formatação e Quantidade ---
         function formatCurrency(val) {
@@ -1057,28 +1043,20 @@
             return parts.join(',');
         }
 
-        const priceInput = document.getElementById('priceInput');
-        priceInput.addEventListener('input', (e) => {
-            const digits = e.target.value.replace(/\D/g, '');
-            currentPriceCents = digits ? parseInt(digits, 10) : 0;
-            e.target.value = formatCentsToInputString(currentPriceCents);
-            updateSubmitButtonLabel();
-        });
-
-        window.setQuickPrice = function(cents) {
+        function setQuickPrice(cents) {
             currentPriceCents = cents;
-            priceInput.value = formatCentsToInputString(currentPriceCents);
+            document.getElementById('priceInput').value = formatCentsToInputString(currentPriceCents);
             updateSubmitButtonLabel();
-        };
+        }
 
-        window.changeQuantity = function(delta) {
+        function changeQuantity(delta) {
             const next = currentQuantity + delta;
             if (next >= 1 && next <= 999) {
                 currentQuantity = next;
                 document.getElementById('quantityDisplay').textContent = currentQuantity;
                 updateSubmitButtonLabel();
             }
-        };
+        }
 
         function updateSubmitButtonLabel() {
             const btnText = document.getElementById('submitBtnText');
@@ -1090,25 +1068,9 @@
             }
         }
 
-        // --- Saldos de Fechamento (Gestor) ---
-        const mpInitialInput = document.getElementById('mpInitialInput');
-        const mpFinalInput = document.getElementById('mpFinalInput');
-
-        mpInitialInput.addEventListener('input', (e) => {
-            const digits = e.target.value.replace(/\D/g, '');
-            mpInitialCents = digits ? parseInt(digits, 10) : 0;
-            e.target.value = formatCentsToInputString(mpInitialCents);
-            calculateMpClosure();
-        });
-
-        mpFinalInput.addEventListener('input', (e) => {
-            const digits = e.target.value.replace(/\D/g, '');
-            mpFinalCents = digits ? parseInt(digits, 10) : 0;
-            e.target.value = formatCentsToInputString(mpFinalCents);
-            calculateMpClosure();
-        });
-
         function syncMpInputsFromState() {
+            const mpInitialInput = document.getElementById('mpInitialInput');
+            const mpFinalInput = document.getElementById('mpFinalInput');
             if (document.activeElement !== mpInitialInput) {
                 mpInitialInput.value = formatCentsToInputString(mpInitialCents);
             }
@@ -1117,13 +1079,13 @@
             }
         }
 
-        window.saveMpBalances = async function() {
+        async function saveMpBalances() {
             if (roleMode !== 'GESTOR') return;
 
-            if (isCloudActive && db && currentUser) {
+            if (isCloudActive && db && currentUser && fbModules) {
                 try {
-                    const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `config_${currentRoomCode}`, 'mp_saldos');
-                    await setDoc(configDocRef, {
+                    const configDocRef = fbModules.doc(db, 'artifacts', appId, 'public', 'data', `config_${currentRoomCode}`, 'mp_saldos');
+                    await fbModules.setDoc(configDocRef, {
                         initialCents: mpInitialCents,
                         finalCents: mpFinalCents,
                         updatedAt: Date.now()
@@ -1135,13 +1097,14 @@
                     showToast("Erro ao salvar saldos.");
                 }
             } else {
-                const roomData = ensureMemoryRoom(currentRoomCode);
+                const roomData = loadLocalRoomData(currentRoomCode);
                 roomData.mpInitialCents = mpInitialCents;
                 roomData.mpFinalCents = mpFinalCents;
+                saveLocalRoomData(currentRoomCode, roomData);
                 calculateMpClosure();
-                showToast("Saldos salvos no modo local!");
+                showToast("Saldos salvos!");
             }
-        };
+        }
 
         function calculateMpClosure() {
             if (roleMode !== 'GESTOR') return;
@@ -1194,7 +1157,8 @@
         }
 
         // --- Registrar Venda ---
-        window.addSale = async function() {
+        async function addSale() {
+            const priceInput = document.getElementById('priceInput');
             if (currentPriceCents <= 0) {
                 showToast("Digite o valor do produto!");
                 priceInput.focus();
@@ -1229,15 +1193,16 @@
             submitBtn.classList.add('opacity-70');
 
             try {
-                if (isCloudActive && db && currentUser) {
-                    const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
-                    await addDoc(salesColRef, salePayload);
+                if (isCloudActive && db && currentUser && fbModules) {
+                    const salesColRef = fbModules.collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
+                    await fbModules.addDoc(salesColRef, salePayload);
                 } else {
-                    const roomData = ensureMemoryRoom(currentRoomCode);
+                    const roomData = loadLocalRoomData(currentRoomCode);
                     roomData.sales.unshift({
                         id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                         ...salePayload
                     });
+                    saveLocalRoomData(currentRoomCode, roomData);
                     allRoomSales = [...roomData.sales];
                     refreshDashboard();
                 }
@@ -1258,7 +1223,7 @@
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-70');
             }
-        };
+        }
 
         // --- Atualizar Totais e Lista ---
         function refreshDashboard() {
@@ -1354,7 +1319,7 @@
                         <p class="text-xs text-stone-400 mt-1">Selecione um produto acima para lançar uma venda.</p>
                     </div>
                 `;
-                lucide.createIcons();
+                renderIconsSafe();
                 return;
             }
 
@@ -1399,7 +1364,7 @@
                 `;
             }).join('');
 
-            lucide.createIcons();
+            renderIconsSafe();
         }
 
         function escapeHtml(str) {
@@ -1412,17 +1377,18 @@
         }
 
         // --- Exclusão e Limpeza ---
-        window.confirmDeleteSale = function(saleId, productName) {
+        function confirmDeleteSale(saleId, productName) {
             openConfirmModal(
                 "Excluir venda?",
                 `Remover "${productName}" da contagem?`,
                 async () => {
                     try {
-                        if (isCloudActive && db && currentUser) {
-                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, saleId));
+                        if (isCloudActive && db && currentUser && fbModules) {
+                            await fbModules.deleteDoc(fbModules.doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, saleId));
                         } else {
-                            const roomData = ensureMemoryRoom(currentRoomCode);
+                            const roomData = loadLocalRoomData(currentRoomCode);
                             roomData.sales = roomData.sales.filter(s => s.id !== saleId);
+                            saveLocalRoomData(currentRoomCode, roomData);
                             allRoomSales = [...roomData.sales];
                             refreshDashboard();
                         }
@@ -1433,9 +1399,9 @@
                     }
                 }
             );
-        };
+        }
 
-        window.confirmClearAll = function() {
+        function confirmClearAll() {
             if (roleMode !== 'GESTOR') return;
             if (allRoomSales.length === 0) {
                 showToast("Já não há vendas nesta sala.");
@@ -1446,15 +1412,16 @@
                 "Isso removerá todas as vendas lançadas nesta sala.",
                 async () => {
                     try {
-                        if (isCloudActive && db && currentUser) {
-                            const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
-                            const snap = await getDocs(salesColRef);
+                        if (isCloudActive && db && currentUser && fbModules) {
+                            const salesColRef = fbModules.collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
+                            const snap = await fbModules.getDocs(salesColRef);
                             const jobs = [];
-                            snap.forEach(d => jobs.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, d.id))));
+                            snap.forEach(d => jobs.push(fbModules.deleteDoc(fbModules.doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, d.id))));
                             await Promise.all(jobs);
                         } else {
-                            const roomData = ensureMemoryRoom(currentRoomCode);
+                            const roomData = loadLocalRoomData(currentRoomCode);
                             roomData.sales = [];
+                            saveLocalRoomData(currentRoomCode, roomData);
                             allRoomSales = [];
                             refreshDashboard();
                         }
@@ -1465,10 +1432,10 @@
                     }
                 }
             );
-        };
+        }
 
         // --- Resumo WhatsApp ---
-        window.copySummaryToWhatsApp = function() {
+        function copySummaryToWhatsApp() {
             const targetSales = getVisibleSales();
             if (targetSales.length === 0 && (roleMode !== 'GESTOR' || mpFinalCents === 0)) {
                 showToast("Nenhuma venda para gerar resumo.");
@@ -1552,23 +1519,23 @@
             }
 
             copyTextToClipboard(text, "Resumo copiado para a área de transferência!");
-        };
+        }
 
         // --- Modais ---
-        window.openRoomModal = function() {
+        function openRoomModal() {
             document.getElementById('roomModal').classList.remove('hidden');
-        };
+        }
 
-        window.closeRoomModal = function() {
+        function closeRoomModal() {
             document.getElementById('roomModal').classList.add('hidden');
-        };
+        }
 
-        window.copyRoomInvite = function() {
+        function copyRoomInvite() {
             const msg = `🐚 *Maré de Biju*\nCódigo da Sala: *${currentRoomCode}*\nLink: ${window.location.href}`;
             copyTextToClipboard(msg, "Código e link copiados!");
-        };
+        }
 
-        window.joinCustomRoom = function() {
+        function joinCustomRoom() {
             const input = document.getElementById('joinRoomInput');
             const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
             if (code.length < 3) {
@@ -1582,31 +1549,33 @@
             closeRoomModal();
             subscribeRoomData(currentRoomCode);
             showToast(`Sala alterada para ${currentRoomCode}.`);
-        };
+        }
 
-        window.createNewRandomRoom = function() {
+        function createNewRandomRoom() {
             currentRoomCode = generateRoomCode();
             localStorage.setItem('mare_saved_room', currentRoomCode);
             updateRoomDisplay();
             closeRoomModal();
             subscribeRoomData(currentRoomCode);
             showToast(`Nova sala criada: ${currentRoomCode}`);
-        };
+        }
 
-        window.openFirebaseModal = function() {
+        function openFirebaseModal() {
+            document.getElementById('firebaseJsonInput').value = localStorage.getItem('mare_firebase_cfg') || '';
             document.getElementById('firebaseModal').classList.remove('hidden');
-        };
+        }
 
-        window.closeFirebaseModal = function() {
+        function closeFirebaseModal() {
             document.getElementById('firebaseModal').classList.add('hidden');
-        };
+        }
 
-        window.useLocalFallbackMode = function() {
+        function useLocalFallbackMode() {
+            localStorage.removeItem('mare_firebase_cfg');
             closeFirebaseModal();
             activateLocalFallback(true);
-        };
+        }
 
-        window.applyFirebaseConfigFromModal = async function() {
+        async function applyFirebaseConfigFromModal() {
             const rawText = document.getElementById('firebaseJsonInput').value.trim();
             if (!rawText) {
                 showToast("Cole o JSON de configuração do Firebase.");
@@ -1615,13 +1584,14 @@
             try {
                 const parsed = JSON.parse(rawText);
                 await connectToFirestore(parsed);
+                localStorage.setItem('mare_firebase_cfg', rawText);
                 closeFirebaseModal();
                 showToast("Conectado ao Firebase Firestore!");
             } catch (err) {
                 console.error(err);
                 showToast("JSON inválido ou erro ao conectar ao Firestore.");
             }
-        };
+        }
 
         let pendingConfirmCallback = null;
 
@@ -1632,18 +1602,20 @@
             document.getElementById('confirmModal').classList.remove('hidden');
         }
 
-        window.closeConfirmModal = function() {
+        function closeConfirmModal() {
             document.getElementById('confirmModal').classList.add('hidden');
             pendingConfirmCallback = null;
-        };
-
-        document.getElementById('confirmActionBtn').addEventListener('click', async () => {
-            const cb = pendingConfirmCallback;
-            closeConfirmModal();
-            if (cb) await cb();
-        });
+        }
 
         function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
             const ta = document.createElement("textarea");
             ta.value = text;
             ta.style.position = "fixed";
@@ -1672,7 +1644,59 @@
             }, 2800);
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        // Inicialização imediata após carregar o DOM
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderIconsSafe();
+            initRoomAndRoleFromUrl();
+
+            document.getElementById('sellerNameInput').addEventListener('input', (e) => {
+                if (!isRoleLockedByUrl) {
+                    localStorage.setItem('mare_saved_seller', e.target.value);
+                }
+                updateActiveSellerScopeLabel();
+                if (roleMode === 'VENDEDOR') {
+                    refreshDashboard();
+                }
+            });
+
+            document.getElementById('priceInput').addEventListener('input', (e) => {
+                const digits = e.target.value.replace(/\D/g, '');
+                currentPriceCents = digits ? parseInt(digits, 10) : 0;
+                e.target.value = formatCentsToInputString(currentPriceCents);
+                updateSubmitButtonLabel();
+            });
+
+            document.getElementById('mpInitialInput').addEventListener('input', (e) => {
+                const digits = e.target.value.replace(/\D/g, '');
+                mpInitialCents = digits ? parseInt(digits, 10) : 0;
+                e.target.value = formatCentsToInputString(mpInitialCents);
+                calculateMpClosure();
+            });
+
+            document.getElementById('mpFinalInput').addEventListener('input', (e) => {
+                const digits = e.target.value.replace(/\D/g, '');
+                mpFinalCents = digits ? parseInt(digits, 10) : 0;
+                e.target.value = formatCentsToInputString(mpFinalCents);
+                calculateMpClosure();
+            });
+
+            document.getElementById('confirmActionBtn').addEventListener('click', async () => {
+                const cb = pendingConfirmCallback;
+                closeConfirmModal();
+                if (cb) await cb();
+            });
+
+            const savedCfg = localStorage.getItem('mare_firebase_cfg');
+            if (savedCfg) {
+                try {
+                    await connectToFirestore(JSON.parse(savedCfg));
+                    return;
+                } catch (e) {
+                    console.warn("Falha ao reconectar Firebase salvo, mantendo Modo Local:", e);
+                }
+            }
+            activateLocalFallback(false);
+        });
     </script>
 </body>
 </html>
