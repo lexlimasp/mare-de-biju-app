@@ -6,147 +6,161 @@
   <title>Maré de Biju — Controle de Vendas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 38%, #fefce8 100%);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-20">
-  <!-- Cabeçalho -->
-  <header class="bg-teal-700 text-white p-4 shadow-md sticky top-0 z-20">
+<body class="text-slate-800 min-h-screen pb-24">
+  <!-- Cabeçalho Azul & Amarelo Premium -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white p-4 shadow-lg border-b-4 border-amber-400 sticky top-0 z-20">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
       <div>
-        <h1 class="text-lg font-bold tracking-tight">Maré de Biju</h1>
-        <p id="statusSync" class="text-xs text-teal-100">Modo Local (Configure o Firebase na nuvem)</p>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm"></span>
+          <h1 class="text-lg font-extrabold tracking-tight text-white">Maré de Biju</h1>
+        </div>
+        <p id="statusSync" class="text-xs text-blue-200 mt-0.5">Modo Local (Configure o Firebase na nuvem)</p>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="abrirModalFirebase()" title="Configurar Firebase Firestore" class="bg-teal-800 hover:bg-teal-900 p-2 rounded-lg text-xs font-medium flex items-center gap-1">
+        <button onclick="abrirModalFirebase()" title="Configurar Firebase Firestore" class="bg-blue-950/80 hover:bg-blue-950 text-amber-300 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 shadow-sm transition">
           <span>☁️ Nuvem</span>
         </button>
-        <button onclick="abrirModalSala()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold">
+        <button onclick="abrirModalSala()" class="bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-md transition">
           Sala: <span id="labelSala">MARE01</span>
         </button>
       </div>
     </div>
 
     <!-- Seletor de Perfil -->
-    <div id="barraPerfil" class="max-w-xl mx-auto mt-3 pt-3 border-t border-teal-600 flex flex-wrap items-center gap-2 text-sm">
-      <span class="text-teal-100 text-xs font-semibold uppercase">Acesso:</span>
-      <select id="selectPerfil" onchange="alterarPerfil()" class="bg-teal-800 text-white border border-teal-500 rounded-lg px-2.5 py-1 text-xs font-semibold">
+    <div id="barraPerfil" class="max-w-xl mx-auto mt-3 pt-3 border-t border-blue-700/80 flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-amber-300 text-xs font-bold uppercase tracking-wider">Acesso:</span>
+      <select id="selectPerfil" onchange="alterarPerfil()" class="bg-blue-950 text-amber-200 border border-amber-400/50 rounded-xl px-3 py-1 text-xs font-bold focus:outline-none">
         <option value="gestor">Gestor (Visão Geral)</option>
         <option value="vendedor">Vendedor (Só Minhas Vendas)</option>
       </select>
-      <input id="inputNomeVendedor" oninput="salvarNomeVendedor()" type="text" placeholder="Seu nome (ex: Alex)" value="Alex" class="hidden bg-white text-slate-900 rounded-lg px-2.5 py-1 text-xs font-semibold w-36" />
+      <input id="inputNomeVendedor" oninput="salvarNomeVendedor()" type="text" placeholder="Seu nome (ex: Alex)" value="Alex" class="hidden bg-white text-blue-950 border border-amber-300 rounded-xl px-3 py-1 text-xs font-bold w-36 focus:outline-none" />
     </div>
 
-    <div id="badgeTravado" class="hidden max-w-xl mx-auto mt-2 pt-2 border-t border-teal-600 flex items-center justify-between text-xs text-teal-100">
-      <span>Perfil travado: <strong id="textoPerfilTravado" class="text-white"></strong></span>
+    <div id="badgeTravado" class="hidden max-w-xl mx-auto mt-2 pt-2 border-t border-blue-700/80 flex items-center justify-between text-xs text-blue-100">
+      <span>Perfil travado: <strong id="textoPerfilTravado" class="text-amber-300"></strong></span>
     </div>
   </header>
 
   <main class="max-w-xl mx-auto p-4 space-y-4">
     <!-- Navegação -->
-    <nav class="grid grid-cols-2 gap-2 bg-slate-200 p-1 rounded-xl" id="navAbas">
-      <button id="tabBtnVendas" onclick="mudarAba('vendas')" class="py-2 rounded-lg text-sm font-bold bg-white text-teal-800 shadow-sm">
+    <nav class="grid grid-cols-2 gap-2 bg-blue-100/80 border border-blue-200/80 p-1.5 rounded-2xl shadow-inner" id="navAbas">
+      <button id="tabBtnVendas" onclick="mudarAba('vendas')" class="py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 shadow-sm transition">
         Lançar Vendas
       </button>
-      <button id="tabBtnFechamento" onclick="mudarAba('fechamento')" class="py-2 rounded-lg text-sm font-bold text-slate-600">
+      <button id="tabBtnFechamento" onclick="mudarAba('fechamento')" class="py-2 rounded-xl text-sm font-bold text-blue-900 hover:bg-white/60 transition">
         Fechamento MP
       </button>
     </nav>
 
     <!-- Resumo Rápido -->
     <section class="grid grid-cols-2 gap-3">
-      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
-        <p class="text-xs text-slate-500 font-medium" id="labelTotalVendas">Total Geral Vendido</p>
-        <p class="text-2xl font-extrabold text-teal-700 mt-0.5" id="valorTotalGeral">R$ 0,00</p>
+      <div class="bg-white p-4 rounded-2xl shadow-md border border-blue-100 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-700 to-amber-400"></div>
+        <p class="text-xs text-blue-900/70 font-semibold" id="labelTotalVendas">Total Geral Vendido</p>
+        <p class="text-2xl font-extrabold text-blue-900 mt-1" id="valorTotalGeral">R$ 0,00</p>
       </div>
-      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
-        <p class="text-xs text-slate-500 font-medium">Peças Vendidas</p>
-        <p class="text-2xl font-extrabold text-slate-800 mt-0.5" id="qtdTotalGeral">0</p>
+      <div class="bg-white p-4 rounded-2xl shadow-md border border-amber-200/80 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-yellow-400"></div>
+        <p class="text-xs text-amber-800/80 font-semibold">Peças Vendidas</p>
+        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="qtdTotalGeral">0</p>
       </div>
     </section>
 
     <!-- ABA 1: LANÇAR VENDAS -->
     <div id="abaVendas" class="space-y-4">
-      <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+      <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90 space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-2">1. Produto</label>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-2">1. Produto</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="gridProdutos"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">2. Valor Total (R$)</label>
-            <input id="inputValor" type="number" step="0.01" inputmode="decimal" placeholder="0,00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-lg font-bold focus:outline-none focus:border-teal-600" />
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-1">2. Valor Total (R$)</label>
+            <input id="inputValor" type="number" step="0.01" inputmode="decimal" placeholder="0,00" class="w-full border border-blue-200 bg-blue-50/30 rounded-xl px-3 py-2.5 text-lg font-extrabold text-blue-950 focus:outline-none focus:border-blue-600 focus:bg-white transition" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Quantidade</label>
-            <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden">
-              <button type="button" onclick="ajustarQtd(-1)" class="px-3.5 py-2.5 bg-slate-100 font-bold text-lg">-</button>
-              <input id="inputQtd" type="number" value="1" min="1" class="w-full text-center font-bold text-lg focus:outline-none" />
-              <button type="button" onclick="ajustarQtd(1)" class="px-3.5 py-2.5 bg-slate-100 font-bold text-lg">+</button>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-1">Quantidade</label>
+            <div class="flex items-center border border-blue-200 rounded-xl overflow-hidden bg-blue-50/30">
+              <button type="button" onclick="ajustarQtd(-1)" class="px-3.5 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-950 font-extrabold text-lg transition">-</button>
+              <input id="inputQtd" type="number" value="1" min="1" class="w-full bg-white text-center font-extrabold text-lg text-blue-950 focus:outline-none" />
+              <button type="button" onclick="ajustarQtd(1)" class="px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 text-blue-950 font-extrabold text-lg transition">+</button>
             </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-2">3. Forma de Pagamento</label>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-2">3. Forma de Pagamento</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="gridPagamentos"></div>
         </div>
 
         <div id="boxVendedorLancamento">
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">4. Vendedor da Venda</label>
-          <input id="inputAutorVenda" type="text" placeholder="Ex: Alex, Esposa, Sogro" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-teal-600" />
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-1">4. Vendedor da Venda</label>
+          <input id="inputAutorVenda" type="text" placeholder="Ex: Alex, Esposa, Sogro" class="w-full border border-blue-200 bg-blue-50/30 rounded-xl px-3 py-2 text-sm font-bold text-blue-950 focus:outline-none focus:border-blue-600 focus:bg-white transition" />
         </div>
 
-        <button onclick="registrarVenda()" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md transition">
+        <button onclick="registrarVenda()" class="w-full bg-gradient-to-r from-blue-800 via-blue-700 to-blue-800 hover:from-blue-900 hover:to-blue-800 active:scale-[0.99] text-amber-300 border border-amber-400/50 font-extrabold py-3.5 rounded-xl shadow-lg transition">
           Registrar Venda
         </button>
       </section>
 
       <!-- Resumo por Produto (Apenas Gestor) -->
-      <section id="secResumoProdutos" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-        <h2 class="text-xs font-bold uppercase text-slate-500 mb-3">Resumo por Produto (Todos)</h2>
+      <section id="secResumoProdutos" class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">Resumo por Produto (Todos)</h2>
+          <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">Gestor</span>
+        </div>
         <div id="listaResumoProdutos" class="space-y-2 text-sm"></div>
       </section>
 
       <!-- Histórico -->
-      <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+      <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-bold uppercase text-slate-500" id="tituloHistorico">Últimas Vendas</h2>
-          <button onclick="copiarResumoWhatsApp()" class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900" id="tituloHistorico">Últimas Vendas</h2>
+          <button onclick="copiarResumoWhatsApp()" class="text-xs font-extrabold text-blue-950 bg-amber-400 hover:bg-amber-500 px-3 py-1 rounded-xl shadow-sm transition">
             Copiar Resumo
           </button>
         </div>
-        <div id="listaVendas" class="divide-y divide-slate-100 text-sm"></div>
+        <div id="listaVendas" class="divide-y divide-blue-50 text-sm"></div>
       </section>
     </div>
 
     <!-- ABA 2: FECHAMENTO MP (Apenas Gestor) -->
     <div id="abaFechamento" class="hidden space-y-4">
-      <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-        <h2 class="text-sm font-bold text-slate-800">Conferência de Saldo Mercado Pago</h2>
+      <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-blue-950">Conferência de Saldo Mercado Pago</h2>
+          <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-full">Gestor</span>
+        </div>
         <p class="text-xs text-slate-500">Informe o saldo que já estava na conta antes das vendas e o saldo final atual para apurar vendas externas (3º vendedor).</p>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Saldo Inicial MP (R$)</label>
-            <input id="saldoInicialMP" oninput="calcularFechamento()" type="number" step="0.01" placeholder="0,00" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+            <label class="block text-xs font-bold text-blue-900 mb-1">Saldo Inicial MP (R$)</label>
+            <input id="saldoInicialMP" oninput="calcularFechamento()" type="number" step="0.01" placeholder="0,00" class="w-full border border-blue-200 rounded-xl px-3 py-2 font-bold text-blue-950 focus:outline-none focus:border-blue-600" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Saldo Final MP (R$)</label>
-            <input id="saldoFinalMP" oninput="calcularFechamento()" type="number" step="0.01" placeholder="0,00" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+            <label class="block text-xs font-bold text-blue-900 mb-1">Saldo Final MP (R$)</label>
+            <input id="saldoFinalMP" oninput="calcularFechamento()" type="number" step="0.01" placeholder="0,00" class="w-full border border-blue-200 rounded-xl px-3 py-2 font-bold text-blue-950 focus:outline-none focus:border-blue-600" />
           </div>
         </div>
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 text-sm">
+        <div class="bg-gradient-to-br from-blue-50 to-amber-50/60 p-4 rounded-2xl border border-blue-200/70 space-y-2 text-sm">
           <div class="flex justify-between">
             <span class="text-slate-600">Variação líquida na conta MP:</span>
-            <span class="font-bold" id="fechVariacaoMP">R$ 0,00</span>
+            <span class="font-bold text-blue-950" id="fechVariacaoMP">R$ 0,00</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-600">Vendas MP registradas no App:</span>
-            <span class="font-bold text-teal-700" id="fechAppMP">R$ 0,00</span>
+            <span class="font-bold text-blue-800" id="fechAppMP">R$ 0,00</span>
           </div>
-          <div class="flex justify-between pt-2 border-t border-slate-200 text-base">
-            <span class="font-bold text-slate-800">Diferença (3º Vendedor / Externo):</span>
+          <div class="flex justify-between pt-2 border-t border-blue-200/80 text-base">
+            <span class="font-extrabold text-blue-950">Diferença (3º Vendedor / Externo):</span>
             <span class="font-extrabold text-amber-600" id="fechTerceiro">R$ 0,00</span>
           </div>
         </div>
@@ -155,27 +169,27 @@
   </main>
 
   <!-- Modal Sala -->
-  <div id="modalSala" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
-      <h3 class="font-bold text-lg">Código da Sala Compartilhada</h3>
+  <div id="modalSala" class="hidden fixed inset-0 bg-blue-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl border-t-4 border-amber-400">
+      <h3 class="font-extrabold text-lg text-blue-950">Código da Sala Compartilhada</h3>
       <p class="text-xs text-slate-600">Use o mesmo código nos celulares da equipe para compartilhar os lançamentos na nuvem.</p>
-      <input id="inputCodigoSala" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold uppercase" />
+      <input id="inputCodigoSala" type="text" class="w-full border border-blue-200 rounded-xl px-3 py-2 font-extrabold uppercase text-blue-950 focus:outline-none focus:border-blue-600" />
       <div class="flex justify-end gap-2">
-        <button onclick="fecharModalSala()" class="px-4 py-2 text-sm text-slate-600">Cancelar</button>
-        <button onclick="salvarSala()" class="px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-bold">Salvar</button>
+        <button onclick="fecharModalSala()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+        <button onclick="salvarSala()" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-amber-300 rounded-xl text-sm font-extrabold shadow-sm">Salvar</button>
       </div>
     </div>
   </div>
 
   <!-- Modal Firebase -->
-  <div id="modalFirebase" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
-      <h3 class="font-bold text-lg">Configurar Firebase Firestore</h3>
+  <div id="modalFirebase" class="hidden fixed inset-0 bg-blue-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl border-t-4 border-blue-800">
+      <h3 class="font-extrabold text-lg text-blue-950">Configurar Firebase Firestore</h3>
       <p class="text-xs text-slate-600">Cole abaixo o objeto JSON de configuração do seu projeto Firebase para sincronizar entre celulares.</p>
-      <textarea id="inputFirebaseJson" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-mono"></textarea>
+      <textarea id="inputFirebaseJson" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full border border-blue-200 bg-blue-50/30 rounded-xl p-2.5 text-xs font-mono text-blue-950 focus:outline-none focus:border-blue-600"></textarea>
       <div class="flex justify-end gap-2">
-        <button onclick="fecharModalFirebase()" class="px-4 py-2 text-sm text-slate-600">Fechar</button>
-        <button onclick="salvarFirebaseConfig()" class="px-4 py-2 bg-teal-600 text-white rounded-xl text-sm font-bold">Conectar</button>
+        <button onclick="fecharModalFirebase()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Fechar</button>
+        <button onclick="salvarFirebaseConfig()" class="px-4 py-2 bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 rounded-xl text-sm font-extrabold shadow-sm">Conectar</button>
       </div>
     </div>
   </div>
@@ -202,13 +216,13 @@
 
     function renderBotoes() {
       document.getElementById("gridProdutos").innerHTML = PRODUTOS.map(p => `
-        <button type="button" onclick="selecionarProduto('${p}')" class="p-2.5 rounded-xl border text-xs font-bold text-left transition ${produtoSel === p ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+        <button type="button" onclick="selecionarProduto('${p}')" class="p-2.5 rounded-xl border text-xs font-extrabold text-left transition ${produtoSel === p ? 'bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 border-blue-800 shadow-sm' : 'bg-blue-50/50 hover:bg-blue-50 text-blue-950 border-blue-200/70'}">
           ${p}
         </button>
       `).join("");
 
       document.getElementById("gridPagamentos").innerHTML = PAGAMENTOS.map(pg => `
-        <button type="button" onclick="selecionarPagamento('${pg}')" class="p-2.5 rounded-xl border text-xs font-bold text-left transition ${pagamentoSel === pg ? 'bg-amber-500 text-slate-900 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+        <button type="button" onclick="selecionarPagamento('${pg}')" class="p-2.5 rounded-xl border text-xs font-extrabold text-left transition ${pagamentoSel === pg ? 'bg-gradient-to-r from-amber-400 to-yellow-400 text-blue-950 border-amber-500 shadow-sm' : 'bg-amber-50/40 hover:bg-amber-50 text-slate-800 border-amber-200/80'}">
           ${pg}
         </button>
       `).join("");
@@ -268,8 +282,12 @@
       if (perfil === "vendedor" && aba === "fechamento") aba = "vendas";
       document.getElementById("abaVendas").classList.toggle("hidden", aba !== "vendas");
       document.getElementById("abaFechamento").classList.toggle("hidden", aba !== "fechamento");
-      document.getElementById("tabBtnVendas").className = aba === "vendas" ? "py-2 rounded-lg text-sm font-bold bg-white text-teal-800 shadow-sm" : "py-2 rounded-lg text-sm font-bold text-slate-600";
-      document.getElementById("tabBtnFechamento").className = aba === "fechamento" ? "py-2 rounded-lg text-sm font-bold bg-white text-teal-800 shadow-sm" : "py-2 rounded-lg text-sm font-bold text-slate-600";
+      document.getElementById("tabBtnVendas").className = aba === "vendas"
+        ? "py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 shadow-sm transition"
+        : "py-2 rounded-xl text-sm font-bold text-blue-900 hover:bg-white/60 transition";
+      document.getElementById("tabBtnFechamento").className = aba === "fechamento"
+        ? "py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 shadow-sm transition"
+        : "py-2 rounded-xl text-sm font-bold text-blue-900 hover:bg-white/60 transition";
     };
 
     window.registrarVenda = async () => {
@@ -333,7 +351,7 @@
           const itens = vendas.filter(v => v.produto === p);
           const soma = itens.reduce((a, b) => a + Number(b.valor || 0), 0);
           const q = itens.reduce((a, b) => a + Number(b.qtd || 1), 0);
-          return `<div class="flex justify-between py-1 border-b border-slate-50"><span>${p} <small class="text-slate-400">(${q} un.)</small></span><span class="font-bold">${fmt(soma)}</span></div>`;
+          return `<div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-700 font-medium">${p} <small class="text-blue-600/70 font-semibold">(${q} un.)</small></span><span class="font-extrabold text-blue-950">${fmt(soma)}</span></div>`;
         }).join("");
       }
 
@@ -342,12 +360,12 @@
         ? ordenadas.map(v => `
           <div class="py-2.5 flex items-center justify-between gap-2">
             <div>
-              <p class="font-bold text-slate-800">${v.qtd}x ${v.produto} <span class="text-xs font-normal text-slate-500">• ${v.pagamento}</span></p>
-              <p class="text-xs text-slate-400">Por: ${v.vendedor} • ${new Date(v.criadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+              <p class="font-bold text-blue-950">${v.qtd}x ${v.produto} <span class="text-xs font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded-md ml-1">${v.pagamento}</span></p>
+              <p class="text-xs text-slate-400 mt-0.5">Por: ${v.vendedor} • ${new Date(v.criadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
             </div>
             <div class="flex items-center gap-3">
-              <span class="font-bold text-teal-700">${fmt(v.valor)}</span>
-              <button onclick="removerVenda('${v.id}')" class="text-xs text-red-500 font-bold px-2 py-1">✕</button>
+              <span class="font-extrabold text-blue-900">${fmt(v.valor)}</span>
+              <button onclick="removerVenda('${v.id}')" class="text-xs text-red-500 hover:text-red-700 font-bold px-2 py-1">✕</button>
             </div>
           </div>
         `).join("")
