@@ -961,14 +961,14 @@
                     id: 'shift_' + now,
                     label: 'Dia ' + d.toLocaleDateString('pt-BR'),
                     openedAt: now,
-                    status: 'OPEN' // 'OPEN' | 'CLOSED'
+                    status: 'OPEN'
                 };
             }
 
             let currentRoomCode = 'MARE01';
             let teamMembers = DEFAULT_TEAM.slice();
             let activeMemberId = 'member_alex';
-            let viewScope = 'ALL'; // 'ALL' | 'MINE'
+            let viewScope = 'ALL';
             let currentShift = buildDefaultShift();
             let closedShifts = [];
             let selectedProduct = 'COLAR';
@@ -1656,20 +1656,20 @@
                                 '<span class="text-[11px] font-bold text-stone-500">' + (m.role === 'GESTOR' ? 'Gestor' : 'Vendedor') + '</span>' +
                             '</div>' +
                             '<div class="flex items-center gap-1.5 shrink-0">' +
-                                `<button type="button" onclick="window.selectMemberAsActive('${m.id}')" class="text-[11px] font-bold bg-mare-50 hover:bg-mare-100 text-mare-900 border border-mare-200 px-2.5 py-1.5 rounded-xl transition">Usar</button>` +
+                                '<button type="button" onclick="window.selectMemberAsActive(\'' + m.id + '\')" class="text-[11px] font-bold bg-mare-50 hover:bg-mare-100 text-mare-900 border border-mare-200 px-2.5 py-1.5 rounded-xl transition">Usar</button>' +
                                 (teamMembers.length > 1
-                                    ? '<button type="button" onclick="window.removeTeamMember('' + m.id + '')" class="p-1.5 text-stone-400 hover:text-rose-600 rounded-xl transition" title="Remover"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>'
+                                    ? '<button type="button" onclick="window.removeTeamMember(\'' + m.id + '\')" class="p-1.5 text-stone-400 hover:text-rose-600 rounded-xl transition" title="Remover"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>'
                                     : '') +
                             '</div>' +
                         '</div>' +
                         '<div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-stone-100 text-[10px] font-bold">' +
-                            '<button type="button" onclick="window.toggleMemberPermission('' + m.id + '', 'canViewAll')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canViewAll ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
+                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', \'canViewAll\')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canViewAll ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
                                 (m.canViewAll ? 'Vê Todos' : 'Só Próprias') +
                             '</button>' +
-                            '<button type="button" onclick="window.toggleMemberPermission('' + m.id + '', 'canDeleteSales')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canDeleteSales ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
+                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', \'canDeleteSales\')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canDeleteSales ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
                                 (m.canDeleteSales ? 'Pode Excluir' : 'Sem Excluir') +
                             '</button>' +
-                            '<button type="button" onclick="window.toggleMemberPermission('' + m.id + '', 'canCloseCash')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canCloseCash ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
+                            '<button type="button" onclick="window.toggleMemberPermission(\'' + m.id + '\', \'canCloseCash\')" class="py-1.5 px-2 rounded-lg border text-center transition ' + (m.canCloseCash ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-stone-50 border-stone-200 text-stone-500') + '">' +
                                 (m.canCloseCash ? 'Fecha Dia' : 'Sem Caixa') +
                             '</button>' +
                         '</div>' +
@@ -2184,7 +2184,7 @@
                         return ts >= sevenDaysAgo;
                     }
                     if (period === 'WEEKEND') {
-                        const day = new Date(ts).getDay(); // 0 = Dom, 6 = Sab
+                        const day = new Date(ts).getDay();
                         return day === 0 || day === 6;
                     }
                     return true;
@@ -2274,7 +2274,7 @@
                             '</div>' +
                             '<div class="flex items-center justify-between text-[10px] text-stone-500 pt-1.5 border-t border-stone-100">' +
                                 '<span>' + (c.totalItems || 0) + ' peças • Dig: ' + formatCurrency(c.digitalTotal) + ' • Din: ' + formatCurrency(c.cashTotal) + '</span>' +
-                                '<button type="button" onclick="window.copyClosedShiftReport('' + c.id + '')" class="font-bold text-emerald-700 hover:underline shrink-0">Copiar</button>' +
+                                '<button type="button" onclick="window.copyClosedShiftReport(\'' + c.id + '\')" class="font-bold text-emerald-700 hover:underline shrink-0">Copiar</button>' +
                             '</div>' +
                         '</div>';
                     }).join('');
@@ -2284,21 +2284,13 @@
             window.copyClosedShiftReport = function(closureId) {
                 const c = closedShifts.find(function(item) { return item.id === closureId; });
                 if (!c) return;
-                let txt = '🐚 *FECHAMENTO DE DIA — MARÉ DE BIJU* 🐚
-';
-                txt += 'Dia/Turno: *' + c.label + '*
-';
-                txt += 'Início: ' + formatDateTimePt(c.openedAt) + '
-';
-                txt += 'Fechado em: ' + formatDateTimePt(c.closedAt) + '
-
-';
-                txt += '• Digital: ' + formatCurrency(c.digitalTotal) + '
-';
-                txt += '• Dinheiro: ' + formatCurrency(c.cashTotal) + '
-';
-                txt += '• Peças: ' + (c.totalItems || 0) + '
-';
+                let txt = '🐚 *FECHAMENTO DE DIA — MARÉ DE BIJU* 🐚\n';
+                txt += 'Dia/Turno: *' + c.label + '*\n';
+                txt += 'Início: ' + formatDateTimePt(c.openedAt) + '\n';
+                txt += 'Fechado em: ' + formatDateTimePt(c.closedAt) + '\n\n';
+                txt += '• Digital: ' + formatCurrency(c.digitalTotal) + '\n';
+                txt += '• Dinheiro: ' + formatCurrency(c.cashTotal) + '\n';
+                txt += '• Peças: ' + (c.totalItems || 0) + '\n';
                 txt += '💰 *TOTAL: ' + formatCurrency(c.totalRevenue) + '*';
                 copyTextToClipboard(txt, "Fechamento do dia copiado!");
             };
@@ -2328,22 +2320,14 @@
                 });
 
                 const bySeller = aggregateBySeller(sales);
-                let txt = '🐚 *RELATÓRIO MARÉ DE BIJU* 🐚
-';
-                txt += 'Filtro: *' + periodLabel + '* | Vendedor: *' + sellerLabel + '*
-
-';
+                let txt = '🐚 *RELATÓRIO MARÉ DE BIJU* 🐚\n';
+                txt += 'Filtro: *' + periodLabel + '* | Vendedor: *' + sellerLabel + '*\n\n';
                 bySeller.forEach(function(st) {
-                    txt += '• *' + st.name + '*: ' + formatCurrency(st.revenue) + ' (' + st.items + ' pçs)
-';
+                    txt += '• *' + st.name + '*: ' + formatCurrency(st.revenue) + ' (' + st.items + ' pçs)\n';
                 });
-                txt += '
-• Digital: ' + formatCurrency(dig) + '
-';
-                txt += '• Dinheiro: ' + formatCurrency(cash) + '
-';
-                txt += '📦 Peças: ' + qty + '
-';
+                txt += '\n• Digital: ' + formatCurrency(dig) + '\n';
+                txt += '• Dinheiro: ' + formatCurrency(cash) + '\n';
+                txt += '📦 Peças: ' + qty + '\n';
                 txt += '💰 *TOTAL: ' + formatCurrency(total) + '*';
 
                 copyTextToClipboard(txt, "Relatório copiado para WhatsApp!");
@@ -2368,8 +2352,7 @@
                         Number(s.totalPrice || 0).toFixed(2).replace('.', ',')
                     ].join(';');
                 });
-                const csvContent = '﻿' + [headers.join(';')].concat(rows).join('
-');
+                const csvContent = '\uFEFF' + [headers.join(';')].concat(rows).join('\n');
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -2384,11 +2367,11 @@
 
             function escapeHtml(str) {
                 return String(str || '')
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#039;");
+                    .replace(/&/g, "&")
+                    .replace(/</g, "<")
+                    .replace(/>/g, ">")
+                    .replace(/"/g, """)
+                    .replace(/'/g, "'");
             }
 
             function renderSalesList(sales) {
@@ -2424,8 +2407,11 @@
                         ? '<span class="text-[10px] text-stone-400 block">' + formatCurrency(sale.unitPrice) + ' un.</span>'
                         : '';
 
+                    const safeId = String(sale.id || '').replace(/'/g, '');
+                    const safeProd = escapeHtml(String(sale.product || '').replace(/\\/g, ''));
+
                     const deleteBtnHtml = member.canDeleteSales
-                        ? '<button type="button" onclick="window.confirmDeleteSale('' + sale.id + '', '' + escapeHtml(sale.product) + '')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">' +
+                        ? '<button type="button" onclick="window.confirmDeleteSale(\'' + safeId + '\', \'' + safeProd + '\')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">' +
                             '<i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>' +
                           '</button>'
                         : '';
@@ -2553,74 +2539,46 @@
                 const today = new Date().toLocaleDateString('pt-BR');
                 const escopoTexto = viewScope === 'MINE' ? 'Vendedor: *' + member.name + '*' : 'Visão: *Turno Atual*';
 
-                let text = '🐚 *MARÉ DE BIJU — RESUMO (' + today + ')* 🐚
-';
-                text += 'Sala: *' + currentRoomCode + '* | ' + escopoTexto + '
-';
-                text += 'Dia/Turno: *' + (currentShift.label || 'Turno Atual') + '*
-
-';
-                text += '*PRODUTOS:*
-';
-                text += '• Colar: ' + prodSummary['COLAR'].qty + ' — ' + formatCurrency(prodSummary['COLAR'].val) + '
-';
-                text += '• Colar de Búzio: ' + prodSummary['COLAR DE BÚZIO'].qty + ' — ' + formatCurrency(prodSummary['COLAR DE BÚZIO'].val) + '
-';
-                text += '• Pulseira: ' + prodSummary['PULSEIRA'].qty + ' — ' + formatCurrency(prodSummary['PULSEIRA'].val) + '
-';
-                text += '• Tornozeleira: ' + prodSummary['TORNOZELEIRA'].qty + ' — ' + formatCurrency(prodSummary['TORNOZELEIRA'].val) + '
-';
-                text += '• Tornozeleira Pano: ' + prodSummary['TORNOZELEIRA PANO'].qty + ' — ' + formatCurrency(prodSummary['TORNOZELEIRA PANO'].val) + '
-';
+                let text = '🐚 *MARÉ DE BIJU — RESUMO (' + today + ')* 🐚\n';
+                text += 'Sala: *' + currentRoomCode + '* | ' + escopoTexto + '\n';
+                text += 'Dia/Turno: *' + (currentShift.label || 'Turno Atual') + '*\n\n';
+                text += '*PRODUTOS:*\n';
+                text += '• Colar: ' + prodSummary['COLAR'].qty + ' — ' + formatCurrency(prodSummary['COLAR'].val) + '\n';
+                text += '• Colar de Búzio: ' + prodSummary['COLAR DE BÚZIO'].qty + ' — ' + formatCurrency(prodSummary['COLAR DE BÚZIO'].val) + '\n';
+                text += '• Pulseira: ' + prodSummary['PULSEIRA'].qty + ' — ' + formatCurrency(prodSummary['PULSEIRA'].val) + '\n';
+                text += '• Tornozeleira: ' + prodSummary['TORNOZELEIRA'].qty + ' — ' + formatCurrency(prodSummary['TORNOZELEIRA'].val) + '\n';
+                text += '• Tornozeleira Pano: ' + prodSummary['TORNOZELEIRA PANO'].qty + ' — ' + formatCurrency(prodSummary['TORNOZELEIRA PANO'].val) + '\n';
                 if (prodSummary['OUTRO'].qty > 0) {
-                    text += '• Outro: ' + prodSummary['OUTRO'].qty + ' — ' + formatCurrency(prodSummary['OUTRO'].val) + '
-';
+                    text += '• Outro: ' + prodSummary['OUTRO'].qty + ' — ' + formatCurrency(prodSummary['OUTRO'].val) + '\n';
                 }
 
-                text += '
-*PAGAMENTOS:*
-';
-                text += '• Pix: ' + formatCurrency(paySummary['PIX']) + '
-';
-                text += '• QR Code: ' + formatCurrency(paySummary['QR CODE']) + '
-';
-                text += '• Cartão de Crédito: ' + formatCurrency(paySummary['CARTÃO DE CRÉDITO']) + '
-';
-                text += '• Cartão de Débito: ' + formatCurrency(paySummary['CARTÃO DE DÉBITO']) + '
-';
-                text += '• Dinheiro: ' + formatCurrency(paySummary['DINHEIRO']) + '
-';
+                text += '\n*PAGAMENTOS:*\n';
+                text += '• Pix: ' + formatCurrency(paySummary['PIX']) + '\n';
+                text += '• QR Code: ' + formatCurrency(paySummary['QR CODE']) + '\n';
+                text += '• Cartão de Crédito: ' + formatCurrency(paySummary['CARTÃO DE CRÉDITO']) + '\n';
+                text += '• Cartão de Débito: ' + formatCurrency(paySummary['CARTÃO DE DÉBITO']) + '\n';
+                text += '• Dinheiro: ' + formatCurrency(paySummary['DINHEIRO']) + '\n';
 
                 if (viewScope === 'ALL' && member.canViewAll) {
                     const sellers = aggregateBySeller(getCurrentShiftSales());
                     if (sellers.length > 0) {
-                        text += '
-*POR VENDEDOR:*
-';
+                        text += '\n*POR VENDEDOR:*\n';
                         sellers.forEach(function(st) {
-                            text += '• ' + st.name + ': ' + formatCurrency(st.revenue) + ' (' + st.items + ' pçs)
-';
+                            text += '• ' + st.name + ': ' + formatCurrency(st.revenue) + ' (' + st.items + ' pçs)\n';
                         });
                     }
                 }
 
-                text += '
-📦 *Peças:* ' + totalQty + '
-';
+                text += '\n📦 *Peças:* ' + totalQty + '\n';
                 text += '💰 *TOTAL: ' + formatCurrency(total) + '*';
 
                 if (member.canCloseCash && (mpFinalCents > 0 || mpInitialCents > 0)) {
                     const initialReais = mpInitialCents / 100;
                     const finalReais = mpFinalCents / 100;
                     const diff = Math.max(0, Number((finalReais - initialReais - digitalTotal).toFixed(2)));
-                    text += '
-
-🏦 *FECHAMENTO*
-';
-                    text += '• Saldo Inicial: ' + formatCurrency(initialReais) + '
-';
-                    text += '• Saldo Final: ' + formatCurrency(finalReais) + '
-';
+                    text += '\n\n🏦 *FECHAMENTO*\n';
+                    text += '• Saldo Inicial: ' + formatCurrency(initialReais) + '\n';
+                    text += '• Saldo Final: ' + formatCurrency(finalReais) + '\n';
                     text += '• Diferença: ' + formatCurrency(diff);
                 }
 
@@ -2636,9 +2594,7 @@
             };
 
             window.copyRoomInvite = function() {
-                const msg = '🐚 *Maré de Biju*
-Código da Sala: *' + currentRoomCode + '*
-Link: ' + window.location.href;
+                const msg = '🐚 *Maré de Biju*\nCódigo da Sala: *' + currentRoomCode + '*\nLink: ' + window.location.href;
                 copyTextToClipboard(msg, "Código e link copiados!");
             };
 
@@ -2787,10 +2743,15 @@ Link: ' + window.location.href;
                 let savedCfg = null;
                 try { savedCfg = localStorage.getItem('mare_firebase_cfg'); } catch (e) {}
                 if (savedCfg) {
-                    connectToFirestore(JSON.parse(savedCfg)).catch(function(e) {
-                        console.warn("Fallback local acionado:", e);
+                    try {
+                        connectToFirestore(JSON.parse(savedCfg)).catch(function(e) {
+                            console.warn("Fallback local acionado:", e);
+                            activateLocalFallback(false);
+                        });
+                    } catch (e) {
+                        console.warn("Configuração Firebase local inválida, ativando modo local:", e);
                         activateLocalFallback(false);
-                    });
+                    }
                 } else {
                     activateLocalFallback(false);
                 }
