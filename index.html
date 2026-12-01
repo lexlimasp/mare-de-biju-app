@@ -1,495 +1,1678 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maré de Biju — Controle de Vendas</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      -webkit-tap-highlight-color: transparent;
-      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 38%, #fefce8 100%);
-    }
-  </style>
-</head>
-<body class="text-slate-800 min-h-screen pb-24">
-  <!-- Cabeçalho Azul & Amarelo Premium -->
-  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white p-4 shadow-lg border-b-4 border-amber-400 sticky top-0 z-20">
-    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm"></span>
-          <h1 class="text-lg font-extrabold tracking-tight text-white">Maré de Biju</h1>
-        </div>
-        <p id="statusSync" class="text-xs text-blue-200 mt-0.5">Modo Local (Configure o Firebase na nuvem)</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="abrirModalFirebase()" title="Configurar Firebase Firestore" class="bg-blue-950/80 hover:bg-blue-950 text-amber-300 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 shadow-sm transition">
-          <span>☁️ Nuvem</span>
-        </button>
-        <button onclick="abrirModalSala()" class="bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-md transition">
-          Sala: <span id="labelSala">MARE01</span>
-        </button>
-      </div>
-    </div>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maré de Biju | Controle de Vendas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Seletor de Perfil -->
-    <div id="barraPerfil" class="max-w-xl mx-auto mt-3 pt-3 border-t border-blue-700/80 flex flex-wrap items-center gap-2 text-sm">
-      <span class="text-amber-300 text-xs font-bold uppercase tracking-wider">Acesso:</span>
-      <select id="selectPerfil" onchange="alterarPerfil()" class="bg-blue-950 text-amber-200 border border-amber-400/50 rounded-xl px-3 py-1 text-xs font-bold focus:outline-none">
-        <option value="gestor">Gestor (Visão Geral)</option>
-        <option value="vendedor">Vendedor (Só Minhas Vendas)</option>
-      </select>
-      <input id="inputNomeVendedor" oninput="salvarNomeVendedor()" type="text" placeholder="Seu nome (ex: Alex)" value="Alex" class="hidden bg-white text-blue-950 border border-amber-300 rounded-xl px-3 py-1 text-xs font-bold w-36 focus:outline-none" />
-    </div>
-
-    <div id="badgeTravado" class="hidden max-w-xl mx-auto mt-2 pt-2 border-t border-blue-700/80 flex items-center justify-between text-xs text-blue-100">
-      <span>Perfil travado: <strong id="textoPerfilTravado" class="text-amber-300"></strong></span>
-    </div>
-  </header>
-
-  <main class="max-w-xl mx-auto p-4 space-y-4">
-    <!-- Navegação -->
-    <nav class="grid grid-cols-2 gap-2 bg-blue-100/80 border border-blue-200/80 p-1.5 rounded-2xl shadow-inner" id="navAbas">
-      <button id="tabBtnVendas" onclick="mudarAba('vendas')" class="py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 shadow-sm transition">
-        Lançar Vendas
-      </button>
-      <button id="tabBtnFechamento" onclick="mudarAba('fechamento')" class="py-2 rounded-xl text-sm font-bold text-blue-900 hover:bg-white/60 transition">
-        Fechamento MP
-      </button>
-    </nav>
-
-    <!-- Resumo Rápido -->
-    <section class="grid grid-cols-2 gap-3">
-      <div class="bg-white p-4 rounded-2xl shadow-md border border-blue-100 relative overflow-hidden">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-700 to-amber-400"></div>
-        <p class="text-xs text-blue-900/70 font-semibold" id="labelTotalVendas">Total Geral Vendido</p>
-        <p class="text-2xl font-extrabold text-blue-900 mt-1" id="valorTotalGeral">R$ 0,00</p>
-      </div>
-      <div class="bg-white p-4 rounded-2xl shadow-md border border-amber-200/80 relative overflow-hidden">
-        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-yellow-400"></div>
-        <p class="text-xs text-amber-800/80 font-semibold">Peças Vendidas</p>
-        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="qtdTotalGeral">0</p>
-      </div>
-    </section>
-
-    <!-- ABA 1: LANÇAR VENDAS -->
-    <div id="abaVendas" class="space-y-4">
-      <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90 space-y-4">
-        <div>
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-2">1. Produto</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="gridProdutos"></div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-1">2. Valor Total (R$)</label>
-            <input id="inputValor" type="number" step="0.01" inputmode="decimal" placeholder="0,00" class="w-full border border-blue-200 bg-blue-50/30 rounded-xl px-3 py-2.5 text-lg font-extrabold text-blue-950 focus:outline-none focus:border-blue-600 focus:bg-white transition" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-1">Quantidade</label>
-            <div class="flex items-center border border-blue-200 rounded-xl overflow-hidden bg-blue-50/30">
-              <button type="button" onclick="ajustarQtd(-1)" class="px-3.5 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-950 font-extrabold text-lg transition">-</button>
-              <input id="inputQtd" type="number" value="1" min="1" class="w-full bg-white text-center font-extrabold text-lg text-blue-950 focus:outline-none" />
-              <button type="button" onclick="ajustarQtd(1)" class="px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 text-blue-950 font-extrabold text-lg transition">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-2">3. Forma de Pagamento</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="gridPagamentos"></div>
-        </div>
-
-        <div id="boxVendedorLancamento">
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-1">4. Vendedor da Venda</label>
-          <input id="inputAutorVenda" type="text" placeholder="Ex: Alex, Esposa, Sogro" class="w-full border border-blue-200 bg-blue-50/30 rounded-xl px-3 py-2 text-sm font-bold text-blue-950 focus:outline-none focus:border-blue-600 focus:bg-white transition" />
-        </div>
-
-        <button onclick="registrarVenda()" class="w-full bg-gradient-to-r from-blue-800 via-blue-700 to-blue-800 hover:from-blue-900 hover:to-blue-800 active:scale-[0.99] text-amber-300 border border-amber-400/50 font-extrabold py-3.5 rounded-xl shadow-lg transition">
-          Registrar Venda
-        </button>
-      </section>
-
-      <!-- Resumo por Produto (Apenas Gestor) -->
-      <section id="secResumoProdutos" class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">Resumo por Produto (Todos)</h2>
-          <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">Gestor</span>
-        </div>
-        <div id="listaResumoProdutos" class="space-y-2 text-sm"></div>
-      </section>
-
-      <!-- Histórico -->
-      <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900" id="tituloHistorico">Últimas Vendas</h2>
-          <button onclick="copiarResumoWhatsApp()" class="text-xs font-extrabold text-blue-950 bg-amber-400 hover:bg-amber-500 px-3 py-1 rounded-xl shadow-sm transition">
-            Copiar Resumo
-          </button>
-        </div>
-        <div id="listaVendas" class="divide-y divide-blue-50 text-sm"></div>
-      </section>
-    </div>
-
-    <!-- ABA 2: FECHAMENTO MP (Apenas Gestor) -->
-    <div id="abaFechamento" class="hidden space-y-4">
-      <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-blue-100/90 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-blue-950">Conferência de Saldo Mercado Pago</h2>
-          <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-full">Gestor</span>
-        </div>
-        <p class="text-xs text-slate-500">Informe o saldo que já estava na conta antes das vendas e o saldo final atual para apurar vendas externas (3º vendedor).</p>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Saldo Inicial MP (R$)</label>
-            <input id="saldoInicialMP" oninput="calcularFechamento()" type="number" step="0.01" placeholder="0,00" class="w-full border border-blue-200 rounded-xl px-3 py-2 font-bold text-blue-950 focus:outline-none focus:border-blue-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Saldo Final MP (R$)</label>
-            <input id="saldoFinalMP" oninput="calcularFechamento()" type="number" step="0.01" placeholder="0,00" class="w-full border border-blue-200 rounded-xl px-3 py-2 font-bold text-blue-950 focus:outline-none focus:border-blue-600" />
-          </div>
-        </div>
-        <div class="bg-gradient-to-br from-blue-50 to-amber-50/60 p-4 rounded-2xl border border-blue-200/70 space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-600">Variação líquida na conta MP:</span>
-            <span class="font-bold text-blue-950" id="fechVariacaoMP">R$ 0,00</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Vendas MP registradas no App:</span>
-            <span class="font-bold text-blue-800" id="fechAppMP">R$ 0,00</span>
-          </div>
-          <div class="flex justify-between pt-2 border-t border-blue-200/80 text-base">
-            <span class="font-extrabold text-blue-950">Diferença (3º Vendedor / Externo):</span>
-            <span class="font-extrabold text-amber-600" id="fechTerceiro">R$ 0,00</span>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <!-- Modal Sala -->
-  <div id="modalSala" class="hidden fixed inset-0 bg-blue-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl border-t-4 border-amber-400">
-      <h3 class="font-extrabold text-lg text-blue-950">Código da Sala Compartilhada</h3>
-      <p class="text-xs text-slate-600">Use o mesmo código nos celulares da equipe para compartilhar os lançamentos na nuvem.</p>
-      <input id="inputCodigoSala" type="text" class="w-full border border-blue-200 rounded-xl px-3 py-2 font-extrabold uppercase text-blue-950 focus:outline-none focus:border-blue-600" />
-      <div class="flex justify-end gap-2">
-        <button onclick="fecharModalSala()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
-        <button onclick="salvarSala()" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-amber-300 rounded-xl text-sm font-extrabold shadow-sm">Salvar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Firebase -->
-  <div id="modalFirebase" class="hidden fixed inset-0 bg-blue-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl border-t-4 border-blue-800">
-      <h3 class="font-extrabold text-lg text-blue-950">Configurar Firebase Firestore</h3>
-      <p class="text-xs text-slate-600">Cole abaixo o objeto JSON de configuração do seu projeto Firebase para sincronizar entre celulares.</p>
-      <textarea id="inputFirebaseJson" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full border border-blue-200 bg-blue-50/30 rounded-xl p-2.5 text-xs font-mono text-blue-950 focus:outline-none focus:border-blue-600"></textarea>
-      <div class="flex justify-end gap-2">
-        <button onclick="fecharModalFirebase()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Fechar</button>
-        <button onclick="salvarFirebaseConfig()" class="px-4 py-2 bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 rounded-xl text-sm font-extrabold shadow-sm">Conectar</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const PRODUTOS = ["Colar", "Colar de Búzio", "Pulseira", "Tornozeleira", "Tornozeleira Pano", "Outro"];
-    const PAGAMENTOS = ["Pix", "QR Code", "Cartão de Crédito", "Cartão de Débito", "Dinheiro"];
-
-    let produtoSel = PRODUTOS[0];
-    let pagamentoSel = PAGAMENTOS[0];
-    let vendas = [];
-    let db = null;
-    let unsubscribe = null;
-
-    let sala = localStorage.getItem("mare_sala") || "MARE01";
-    let perfil = localStorage.getItem("mare_perfil") || "gestor";
-    let nomeVendedor = localStorage.getItem("mare_vendedor") || "Alex";
-    let bloqueadoPorUrl = false;
-
-    const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-    function renderBotoes() {
-      document.getElementById("gridProdutos").innerHTML = PRODUTOS.map(p => `
-        <button type="button" onclick="selecionarProduto('${p}')" class="p-2.5 rounded-xl border text-xs font-extrabold text-left transition ${produtoSel === p ? 'bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 border-blue-800 shadow-sm' : 'bg-blue-50/50 hover:bg-blue-50 text-blue-950 border-blue-200/70'}">
-          ${p}
-        </button>
-      `).join("");
-
-      document.getElementById("gridPagamentos").innerHTML = PAGAMENTOS.map(pg => `
-        <button type="button" onclick="selecionarPagamento('${pg}')" class="p-2.5 rounded-xl border text-xs font-extrabold text-left transition ${pagamentoSel === pg ? 'bg-gradient-to-r from-amber-400 to-yellow-400 text-blue-950 border-amber-500 shadow-sm' : 'bg-amber-50/40 hover:bg-amber-50 text-slate-800 border-amber-200/80'}">
-          ${pg}
-        </button>
-      `).join("");
-    }
-
-    window.selecionarProduto = (p) => { produtoSel = p; renderBotoes(); };
-    window.selecionarPagamento = (pg) => { pagamentoSel = pg; renderBotoes(); };
-    window.ajustarQtd = (delta) => {
-      const el = document.getElementById("inputQtd");
-      el.value = Math.max(1, (parseInt(el.value) || 1) + delta);
-    };
-
-    window.alterarPerfil = () => {
-      if (bloqueadoPorUrl) return;
-      perfil = document.getElementById("selectPerfil").value;
-      localStorage.setItem("mare_perfil", perfil);
-      atualizarVisibilidadePerfil();
-      renderTela();
-    };
-
-    window.salvarNomeVendedor = () => {
-      if (bloqueadoPorUrl && perfil === "vendedor") return;
-      nomeVendedor = document.getElementById("inputNomeVendedor").value.trim() || "Vendedor";
-      localStorage.setItem("mare_vendedor", nomeVendedor);
-      document.getElementById("inputAutorVenda").value = nomeVendedor;
-      atualizarVisibilidadePerfil();
-      renderTela();
-    };
-
-    function atualizarVisibilidadePerfil() {
-      const isVendedor = perfil === "vendedor";
-      document.getElementById("selectPerfil").value = perfil;
-      document.getElementById("inputNomeVendedor").value = nomeVendedor;
-      document.getElementById("inputNomeVendedor").classList.toggle("hidden", !isVendedor);
-      document.getElementById("tabBtnFechamento").classList.toggle("hidden", isVendedor);
-      document.getElementById("secResumoProdutos").classList.toggle("hidden", isVendedor);
-      document.getElementById("labelTotalVendas").textContent = isVendedor ? `Minhas Vendas (${nomeVendedor})` : "Total Geral Vendido";
-      document.getElementById("tituloHistorico").textContent = isVendedor ? `Meus Lançamentos (${nomeVendedor})` : "Últimas Vendas (Todos)";
-
-      const autorInput = document.getElementById("inputAutorVenda");
-      if (isVendedor) {
-        autorInput.value = nomeVendedor;
-        autorInput.disabled = true;
-        autorInput.classList.add("bg-slate-100", "text-slate-600");
-      } else {
-        autorInput.disabled = false;
-        autorInput.classList.remove("bg-slate-100", "text-slate-600");
-        if (!autorInput.value.trim()) {
-          autorInput.value = nomeVendedor || "Gestor";
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        mare: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49',
+                            950: '#051e30',
+                        },
+                        gold: {
+                            50: '#fbf8f1',
+                            100: '#f5eedc',
+                            200: '#ebdcb8',
+                            300: '#dec38a',
+                            400: '#d0a75b',
+                            500: '#c58f3b',
+                            600: '#b37630',
+                            700: '#955b29',
+                        },
+                        sand: {
+                            50: '#fbfaf7',
+                            100: '#f4f1ea',
+                            200: '#e8e1d5',
+                        }
+                    }
+                }
+            }
         }
-      }
+    </script>
 
-      if (isVendedor) mudarAba("vendas");
-    }
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #ece6dc;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 1.5rem);
+        }
+    </style>
+</head>
+<body class="text-stone-800 antialiased min-h-screen flex justify-center">
 
-    window.mudarAba = (aba) => {
-      if (perfil === "vendedor" && aba === "fechamento") aba = "vendas";
-      document.getElementById("abaVendas").classList.toggle("hidden", aba !== "vendas");
-      document.getElementById("abaFechamento").classList.toggle("hidden", aba !== "fechamento");
-      document.getElementById("tabBtnVendas").className = aba === "vendas"
-        ? "py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 shadow-sm transition"
-        : "py-2 rounded-xl text-sm font-bold text-blue-900 hover:bg-white/60 transition";
-      document.getElementById("tabBtnFechamento").className = aba === "fechamento"
-        ? "py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-800 to-blue-700 text-amber-300 shadow-sm transition"
-        : "py-2 rounded-xl text-sm font-bold text-blue-900 hover:bg-white/60 transition";
-    };
+    <!-- Container Mobile-First -->
+    <div class="w-full max-w-md bg-sand-50 min-h-screen shadow-2xl flex flex-col relative overflow-x-hidden">
 
-    window.registrarVenda = async () => {
-      const valor = parseFloat(document.getElementById("inputValor").value);
-      const qtd = parseInt(document.getElementById("inputQtd").value) || 1;
-      if (!valor || valor <= 0) return alert("Informe um valor válido.");
+        <!-- Cabeçalho -->
+        <header class="bg-gradient-to-b from-mare-950 via-mare-900 to-mare-800 text-white px-4 pt-5 pb-5 rounded-b-[2rem] shadow-xl z-10 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-40 h-40 bg-gold-400/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 bottom-0 w-36 h-36 bg-sky-400/10 rounded-full blur-2xl pointer-events-none"></div>
 
-      const autorDigitado = document.getElementById("inputAutorVenda").value.trim();
-      const autor = perfil === "vendedor"
-        ? (nomeVendedor || "Vendedor")
-        : (autorDigitado || nomeVendedor || "Gestor");
+            <!-- Linha Superior: Marca + Sala + Config -->
+            <div class="flex items-center justify-between gap-2 mb-3.5 relative">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-md text-mare-950 shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3c-4.5 0-8 3.5-8 8 0 3.2 1.8 6 4.5 7.3L10 21h4l1.5-2.7C18.2 17 20 14.2 20 11c0-4.5-3.5-8-8-8Z"/>
+                            <path d="M12 3v18"/>
+                            <path d="M8.5 4.2 10.5 18"/>
+                            <path d="M15.5 4.2 13.5 18"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[10px] uppercase tracking-[0.18em] text-gold-300 font-bold block leading-none mb-0.5 truncate">Acessórios & Praia</span>
+                        <h1 class="font-serif text-xl font-bold tracking-tight text-white leading-none truncate">
+                            Maré de Biju
+                        </h1>
+                    </div>
+                </div>
 
-      const novaVenda = {
-        sala,
-        produto: produtoSel,
-        valor,
-        qtd,
-        pagamento: pagamentoSel,
-        vendedor: autor,
-        criadoEm: Date.now()
-      };
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openFirebaseModal()" title="Configurar sincronização"
+                        class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 transition border border-white/15 backdrop-blur-sm text-sky-100">
+                        <i data-lucide="cloud" class="w-4 h-4"></i>
+                    </button>
 
-      if (db) {
-        await addDoc(collection(db, "vendas_mare"), novaVenda);
-      } else {
-        novaVenda.id = String(Date.now());
-        vendas.unshift(novaVenda);
-        localStorage.setItem("mare_vendas_" + sala, JSON.stringify(vendas));
-        renderTela();
-      }
-
-      document.getElementById("inputValor").value = "";
-      document.getElementById("inputQtd").value = "1";
-    };
-
-    window.removerVenda = async (id) => {
-      if (!confirm("Remover este lançamento?")) return;
-      if (db) {
-        await deleteDoc(doc(db, "vendas_mare", id));
-      } else {
-        vendas = vendas.filter(v => v.id !== id);
-        localStorage.setItem("mare_vendas_" + sala, JSON.stringify(vendas));
-        renderTela();
-      }
-    };
-
-    function renderTela() {
-      const isVendedor = perfil === "vendedor";
-      const visiveis = isVendedor
-        ? vendas.filter(v => (v.vendedor || "").trim().toLowerCase() === (nomeVendedor || "").trim().toLowerCase())
-        : vendas;
-
-      const total = visiveis.reduce((acc, v) => acc + Number(v.valor || 0), 0);
-      const pecas = visiveis.reduce((acc, v) => acc + Number(v.qtd || 1), 0);
-
-      document.getElementById("valorTotalGeral").textContent = fmt(total);
-      document.getElementById("qtdTotalGeral").textContent = pecas;
-
-      if (!isVendedor) {
-        document.getElementById("listaResumoProdutos").innerHTML = PRODUTOS.map(p => {
-          const itens = vendas.filter(v => v.produto === p);
-          const soma = itens.reduce((a, b) => a + Number(b.valor || 0), 0);
-          const q = itens.reduce((a, b) => a + Number(b.qtd || 1), 0);
-          return `<div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-700 font-medium">${p} <small class="text-blue-600/70 font-semibold">(${q} un.)</small></span><span class="font-extrabold text-blue-950">${fmt(soma)}</span></div>`;
-        }).join("");
-      }
-
-      const ordenadas = [...visiveis].sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
-      document.getElementById("listaVendas").innerHTML = ordenadas.length
-        ? ordenadas.map(v => `
-          <div class="py-2.5 flex items-center justify-between gap-2">
-            <div>
-              <p class="font-bold text-blue-950">${v.qtd}x ${v.produto} <span class="text-xs font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded-md ml-1">${v.pagamento}</span></p>
-              <p class="text-xs text-slate-400 mt-0.5">Por: ${v.vendedor} • ${new Date(v.criadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+                    <button type="button" onclick="openRoomModal()"
+                        class="flex items-center gap-1.5 bg-white/10 hover:bg-white/15 active:scale-95 transition border border-white/15 backdrop-blur-sm px-3 py-2 rounded-2xl text-xs font-medium">
+                        <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <div class="text-left">
+                            <span id="syncModeLabel" class="text-[9px] text-sky-200 uppercase block leading-none">Local</span>
+                            <span id="headerRoomCode" class="font-extrabold text-gold-300 tracking-wider">...</span>
+                        </div>
+                        <i data-lucide="users" class="w-4 h-4 text-gold-300"></i>
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center gap-3">
-              <span class="font-extrabold text-blue-900">${fmt(v.valor)}</span>
-              <button onclick="removerVenda('${v.id}')" class="text-xs text-red-500 hover:text-red-700 font-bold px-2 py-1">✕</button>
+
+            <!-- Seletor de Perfil: Gestor vs Vendedor -->
+            <div id="roleSelectorBox" class="bg-mare-950/75 p-1 rounded-2xl border border-white/10 grid grid-cols-2 gap-1 mb-3.5 relative">
+                <button type="button" id="roleBtnGestor" onclick="setRoleMode('GESTOR')"
+                    class="py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-white text-mare-950 shadow-sm transition">
+                    <i data-lucide="shield" class="w-3.5 h-3.5 text-mare-700"></i>
+                    <span>Modo Gestor</span>
+                </button>
+                <button type="button" id="roleBtnVendedor" onclick="setRoleMode('VENDEDOR')"
+                    class="py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <span>Modo Vendedor</span>
+                </button>
             </div>
-          </div>
-        `).join("")
-        : `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma venda registrada ainda.</p>`;
 
-      calcularFechamento();
-    }
+            <!-- Indicador de Perfil Travado via Link -->
+            <div id="lockedRoleBanner" class="hidden bg-mare-950/80 border border-gold-400/35 rounded-2xl px-3 py-2 mb-3.5 flex items-center justify-between text-[11px] text-gold-200 relative">
+                <span class="flex items-center gap-1.5 font-semibold">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i>
+                    <span>Acesso travado: <strong id="lockedRoleText" class="text-white"></strong></span>
+                </span>
+            </div>
 
-    window.calcularFechamento = () => {
-      const ini = parseFloat(document.getElementById("saldoInicialMP").value) || 0;
-      const fim = parseFloat(document.getElementById("saldoFinalMP").value) || 0;
-      const variacao = fim - ini;
-      const vendasMP = vendas
-        .filter(v => v.pagamento !== "Dinheiro")
-        .reduce((a, b) => a + Number(b.valor || 0), 0);
-      const terceiro = variacao - vendasMP;
+            <!-- Card Principal de Resumo (Adapta-se a Gestor ou Vendedor) -->
+            <div class="bg-gradient-to-br from-gold-500 via-gold-600 to-amber-700 rounded-2xl p-4 shadow-lg text-white relative overflow-hidden border border-gold-300/30">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/15 rounded-full blur-xl pointer-events-none"></div>
 
-      document.getElementById("fechVariacaoMP").textContent = fmt(variacao);
-      document.getElementById("fechAppMP").textContent = fmt(vendasMP);
-      document.getElementById("fechTerceiro").textContent = fmt(terceiro);
-    };
+                <div class="flex justify-between items-start gap-2">
+                    <div>
+                        <p id="summaryTitleLabel" class="text-gold-100 text-[11px] font-bold uppercase tracking-wider">Total Vendido (Todos)</p>
+                        <p id="totalRevenueDisplay" class="text-3xl font-black tracking-tight mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-black/20 backdrop-blur-sm px-3 py-1.5 rounded-xl text-right border border-white/10 shrink-0">
+                        <span id="totalItemsDisplay" class="text-lg font-extrabold block leading-none">0</span>
+                        <span class="text-[10px] text-gold-100 uppercase font-semibold">peças</span>
+                    </div>
+                </div>
 
-    window.copiarResumoWhatsApp = () => {
-      const isVendedor = perfil === "vendedor";
-      const visiveis = isVendedor
-        ? vendas.filter(v => (v.vendedor || "").trim().toLowerCase() === (nomeVendedor || "").trim().toLowerCase())
-        : vendas;
-      const total = visiveis.reduce((a, b) => a + Number(b.valor || 0), 0);
-      const texto = `*Resumo Maré de Biju (${isVendedor ? nomeVendedor : "Geral"})*\nTotal: ${fmt(total)}\nLançamentos: ${visiveis.length}`;
-      navigator.clipboard.writeText(texto);
-      alert("Resumo copiado para colar no WhatsApp!");
-    };
+                <!-- Quebra por Produto -->
+                <div class="grid grid-cols-3 gap-1.5 mt-3.5 pt-3 border-t border-white/20 text-center">
+                    <div class="bg-black/15 rounded-xl py-1.5 px-1">
+                        <span class="text-[9px] uppercase tracking-wider text-gold-100 block truncate">Colar (<span id="qtyColar">0</span>)</span>
+                        <span id="valColar" class="text-xs font-extrabold">R$ 0</span>
+                    </div>
+                    <div class="bg-black/15 rounded-xl py-1.5 px-1">
+                        <span class="text-[9px] uppercase tracking-wider text-gold-100 block truncate">C. Búzio (<span id="qtyBuzio">0</span>)</span>
+                        <span id="valBuzio" class="text-xs font-extrabold">R$ 0</span>
+                    </div>
+                    <div class="bg-black/15 rounded-xl py-1.5 px-1">
+                        <span class="text-[9px] uppercase tracking-wider text-gold-100 block truncate">Pulseira (<span id="qtyPulseira">0</span>)</span>
+                        <span id="valPulseira" class="text-xs font-extrabold">R$ 0</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 mt-1.5 text-center">
+                    <div class="bg-black/15 rounded-xl py-1.5 px-1">
+                        <span class="text-[9px] uppercase tracking-wider text-gold-100 block truncate">Tornozeleira (<span id="qtyTornozeleira">0</span>)</span>
+                        <span id="valTornozeleira" class="text-xs font-extrabold">R$ 0</span>
+                    </div>
+                    <div class="bg-black/15 rounded-xl py-1.5 px-1">
+                        <span class="text-[9px] uppercase tracking-wider text-gold-100 block truncate">Torn. Pano (<span id="qtyTornozeleiraPano">0</span>)</span>
+                        <span id="valTornozeleiraPano" class="text-xs font-extrabold">R$ 0</span>
+                    </div>
+                </div>
 
-    // Modais Sala & Firebase
-    window.abrirModalSala = () => {
-      document.getElementById("inputCodigoSala").value = sala;
-      document.getElementById("modalSala").classList.remove("hidden");
-    };
-    window.fecharModalSala = () => document.getElementById("modalSala").classList.add("hidden");
-    window.salvarSala = () => {
-      sala = document.getElementById("inputCodigoSala").value.trim().toUpperCase() || "MARE01";
-      localStorage.setItem("mare_sala", sala);
-      document.getElementById("labelSala").textContent = sala;
-      fecharModalSala();
-      iniciarDados();
-    };
+                <!-- Resumo Digital vs Dinheiro -->
+                <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-white/15 text-[11px] text-gold-50 font-medium px-1">
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-gold-200"></i>
+                        Digital: <strong id="headerDigitalTotal">R$ 0,00</strong>
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="banknote" class="w-3.5 h-3.5 text-gold-200"></i>
+                        Dinheiro: <strong id="headerCashTotal">R$ 0,00</strong>
+                    </span>
+                </div>
+            </div>
 
-    window.abrirModalFirebase = () => {
-      document.getElementById("inputFirebaseJson").value = localStorage.getItem("mare_firebase_cfg") || "";
-      document.getElementById("modalFirebase").classList.remove("hidden");
-    };
-    window.fecharModalFirebase = () => document.getElementById("modalFirebase").classList.add("hidden");
-    window.salvarFirebaseConfig = () => {
-      const raw = document.getElementById("inputFirebaseJson").value.trim();
-      if (!raw) {
-        localStorage.removeItem("mare_firebase_cfg");
-        location.reload();
-        return;
-      }
-      try {
-        JSON.parse(raw);
-        localStorage.setItem("mare_firebase_cfg", raw);
-        location.reload();
-      } catch (e) {
-        alert("JSON inválido. Verifique as chaves copiadas do Firebase.");
-      }
-    };
+            <!-- Navegação de Abas (Fechamento oculto no Modo Vendedor) -->
+            <div id="tabsContainer" class="grid grid-cols-2 gap-2 mt-4 bg-mare-950/70 p-1 rounded-2xl border border-white/10">
+                <button type="button" id="tabBtnVendas" onclick="switchTab('vendas')"
+                    class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Lançar Vendas</span>
+                </button>
+                <button type="button" id="tabBtnFechamento" onclick="switchTab('fechamento')"
+                    class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>Fechamento Caixa</span>
+                </button>
+            </div>
+        </header>
 
-    function iniciarDados() {
-      document.getElementById("labelSala").textContent = sala;
-      if (unsubscribe) unsubscribe();
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 px-4 pt-4 pb-24 space-y-5">
 
-      if (db) {
-        const q = query(collection(db, "vendas_mare"), where("sala", "==", sala));
-        unsubscribe = onSnapshot(q, (snap) => {
-          vendas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderTela();
+            <!-- ========================================================= -->
+            <!-- ABA 1: LANÇAR VENDAS E HISTÓRICO                           -->
+            <!-- ========================================================= -->
+            <div id="viewVendas" class="space-y-5">
+
+                <!-- Identificação do Vendedor -->
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-stone-200/80 space-y-2">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-mare-50 text-mare-700 flex items-center justify-center shrink-0 border border-mare-100">
+                                <i data-lucide="user-check" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <label id="sellerLabel" for="sellerNameInput" class="text-[10px] font-bold text-stone-400 uppercase block leading-none mb-1">
+                                    Nome do Vendedor
+                                </label>
+                                <input type="text" id="sellerNameInput" placeholder="Ex: Alex" maxlength="24"
+                                    class="w-full text-sm font-bold text-stone-800 bg-transparent focus:outline-none placeholder:text-stone-300">
+                            </div>
+                        </div>
+                        <button type="button" onclick="openRoomModal()" class="text-xs font-bold text-mare-800 bg-mare-50 hover:bg-mare-100 border border-mare-200 px-3 py-2 rounded-xl transition shrink-0 flex items-center gap-1">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span>Sala</span>
+                        </button>
+                    </div>
+                    <p id="sellerScopeNotice" class="hidden text-[11px] font-semibold text-mare-800 bg-mare-50 border border-mare-100 rounded-xl px-3 py-2">
+                        Modo Vendedor ativo: você vê e soma apenas as vendas lançadas por <strong id="activeSellerScopeName">este vendedor</strong>.
+                    </p>
+                </div>
+
+                <!-- Card de Nova Venda -->
+                <section class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-extrabold text-mare-950 flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-gold-600"></i>
+                            Nova Venda
+                        </h2>
+                        <span class="text-[11px] text-stone-400 font-medium">Toque no item</span>
+                    </div>
+
+                    <!-- Grid dos Produtos -->
+                    <div class="grid grid-cols-2 gap-2" id="productSelector">
+                        <button type="button" data-product="COLAR" onclick="selectProduct('COLAR')"
+                            class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-gold-500 bg-gold-50 text-gold-900 transition active:scale-95">
+                            <i data-lucide="gem" class="w-5 h-5 mb-1 text-gold-600"></i>
+                            <span class="font-extrabold text-xs tracking-wide">COLAR</span>
+                        </button>
+
+                        <button type="button" data-product="COLAR DE BÚZIO" onclick="selectProduct('COLAR DE BÚZIO')"
+                            class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
+                            <i data-lucide="shell" class="w-5 h-5 mb-1 text-stone-500"></i>
+                            <span class="font-extrabold text-xs tracking-wide text-center leading-tight">COLAR DE BÚZIO</span>
+                        </button>
+
+                        <button type="button" data-product="PULSEIRA" onclick="selectProduct('PULSEIRA')"
+                            class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
+                            <i data-lucide="circle-dot" class="w-5 h-5 mb-1 text-stone-500"></i>
+                            <span class="font-extrabold text-xs tracking-wide">PULSEIRA</span>
+                        </button>
+
+                        <button type="button" data-product="TORNOZELEIRA" onclick="selectProduct('TORNOZELEIRA')"
+                            class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
+                            <i data-lucide="link-2" class="w-5 h-5 mb-1 text-stone-500"></i>
+                            <span class="font-extrabold text-xs tracking-wide">TORNOZELEIRA</span>
+                        </button>
+
+                        <button type="button" data-product="TORNOZELEIRA PANO" onclick="selectProduct('TORNOZELEIRA PANO')"
+                            class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
+                            <i data-lucide="ribbon" class="w-5 h-5 mb-1 text-stone-500"></i>
+                            <span class="font-extrabold text-[11px] tracking-wide text-center leading-tight">TORNOZELEIRA PANO</span>
+                        </button>
+
+                        <button type="button" data-product="OUTRO" onclick="selectProduct('OUTRO')"
+                            class="product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95">
+                            <i data-lucide="sparkles" class="w-5 h-5 mb-1 text-stone-500"></i>
+                            <span class="font-extrabold text-xs tracking-wide">OUTRO</span>
+                        </button>
+                    </div>
+
+                    <!-- Campo extra se OUTRO for selecionado -->
+                    <div id="customProductContainer" class="hidden">
+                        <label for="customProductName" class="block text-xs font-bold text-stone-500 uppercase mb-1">Nome do Produto</label>
+                        <input type="text" id="customProductName" placeholder="Ex: Brinco, Anel..." maxlength="30"
+                            class="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 font-bold focus:outline-none focus:border-gold-500 uppercase">
+                    </div>
+
+                    <!-- Formas de Pagamento -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-stone-500 uppercase">Forma de Pagamento</label>
+                            <span id="paymentDestinationBadge" class="text-[10px] font-bold text-mare-700 bg-mare-50 px-2 py-0.5 rounded-full">Pagamento Digital</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5" id="paymentSelector">
+                            <button type="button" data-payment="PIX" onclick="selectPaymentMethod('PIX')"
+                                class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-mare-500 bg-mare-50 text-mare-900 font-bold text-xs transition active:scale-95">
+                                <i data-lucide="zap" class="w-4 h-4 text-mare-600 shrink-0"></i>
+                                <span>Pix</span>
+                            </button>
+
+                            <button type="button" data-payment="QR CODE" onclick="selectPaymentMethod('QR CODE')"
+                                class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-stone-500 shrink-0"></i>
+                                <span>QR Code</span>
+                            </button>
+
+                            <button type="button" data-payment="CARTÃO DE CRÉDITO" onclick="selectPaymentMethod('CARTÃO DE CRÉDITO')"
+                                class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
+                                <i data-lucide="credit-card" class="w-4 h-4 text-stone-500 shrink-0"></i>
+                                <span class="truncate">Cartão de Crédito</span>
+                            </button>
+
+                            <button type="button" data-payment="CARTÃO DE DÉBITO" onclick="selectPaymentMethod('CARTÃO DE DÉBITO')"
+                                class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
+                                <i data-lucide="wallet-cards" class="w-4 h-4 text-stone-500 shrink-0"></i>
+                                <span class="truncate">Cartão de Débito</span>
+                            </button>
+
+                            <button type="button" data-payment="DINHEIRO" onclick="selectPaymentMethod('DINHEIRO')"
+                                class="payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95">
+                                <i data-lucide="banknote" class="w-4 h-4 text-stone-500 shrink-0"></i>
+                                <span>Dinheiro</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Valor Unitário e Quantidade -->
+                    <div class="grid grid-cols-12 gap-2.5">
+                        <div class="col-span-7">
+                            <label for="priceInput" class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Valor Unitário (R$)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-bold text-base">R$</span>
+                                <input type="text" inputmode="numeric" id="priceInput" placeholder="0,00"
+                                    class="w-full pl-10 pr-3 py-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xl font-black text-stone-900 focus:outline-none focus:border-gold-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <div class="col-span-5">
+                            <label class="block text-xs font-bold text-stone-500 uppercase mb-1.5">Quantidade</label>
+                            <div class="flex items-center justify-between bg-stone-50 border border-stone-200 rounded-2xl p-1.5 h-[54px]">
+                                <button type="button" onclick="changeQuantity(-1)" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-stone-700 font-black text-lg active:scale-90 transition">
+                                    -
+                                </button>
+                                <span id="quantityDisplay" class="font-black text-lg text-stone-900 px-1">1</span>
+                                <button type="button" onclick="changeQuantity(1)" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-stone-700 font-black text-lg active:scale-90 transition">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Atalhos de Valores Rápidos -->
+                    <div>
+                        <span class="text-[10px] font-bold text-stone-400 uppercase block mb-1.5">Atalhos de Valor</span>
+                        <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                            <button type="button" onclick="setQuickPrice(1000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 10</button>
+                            <button type="button" onclick="setQuickPrice(1500)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 15</button>
+                            <button type="button" onclick="setQuickPrice(2000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 20</button>
+                            <button type="button" onclick="setQuickPrice(2500)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 25</button>
+                            <button type="button" onclick="setQuickPrice(3000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 30</button>
+                            <button type="button" onclick="setQuickPrice(4000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 40</button>
+                            <button type="button" onclick="setQuickPrice(5000)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-gold-100 text-stone-700 hover:text-gold-800 text-xs font-bold transition shrink-0">R$ 50</button>
+                        </div>
+                    </div>
+
+                    <!-- Botão Principal: Registrar Venda -->
+                    <button type="button" id="submitSaleBtn" onclick="addSale()"
+                        class="w-full py-4 rounded-2xl bg-mare-900 hover:bg-mare-800 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-mare-900/25 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-400"></i>
+                        <span id="submitBtnText">Registrar Venda</span>
+                    </button>
+                </section>
+
+                <!-- Resumo por Forma de Pagamento -->
+                <section class="bg-white rounded-3xl p-4 shadow-sm border border-stone-200/80 space-y-2.5">
+                    <h3 class="text-xs font-extrabold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="wallet" class="w-4 h-4 text-gold-600"></i>
+                        Recebimentos por Forma de Pagamento
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                            <span class="text-[10px] font-bold text-stone-400 uppercase block">Pix</span>
+                            <span id="paySumPix" class="text-xs font-extrabold text-stone-800">R$ 0,00</span>
+                        </div>
+                        <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                            <span class="text-[10px] font-bold text-stone-400 uppercase block">QR Code</span>
+                            <span id="paySumQr" class="text-xs font-extrabold text-stone-800">R$ 0,00</span>
+                        </div>
+                        <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                            <span class="text-[10px] font-bold text-stone-400 uppercase block">Cartão de Crédito</span>
+                            <span id="paySumCredito" class="text-xs font-extrabold text-stone-800">R$ 0,00</span>
+                        </div>
+                        <div class="bg-stone-50 rounded-xl p-2 border border-stone-100">
+                            <span class="text-[10px] font-bold text-stone-400 uppercase block">Cartão de Débito</span>
+                            <span id="paySumDebito" class="text-xs font-extrabold text-stone-800">R$ 0,00</span>
+                        </div>
+                        <div class="col-span-2 bg-emerald-50/70 rounded-xl p-2 border border-emerald-100">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase block">Dinheiro</span>
+                            <span id="paySumDinheiro" class="text-xs font-extrabold text-emerald-900">R$ 0,00</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Histórico de Vendas -->
+                <section class="space-y-3">
+                    <div class="flex items-center justify-between px-1 gap-2">
+                        <h2 id="salesListHeading" class="text-base font-extrabold text-mare-950 flex items-center gap-2">
+                            <i data-lucide="receipt" class="w-5 h-5 text-gold-600"></i>
+                            <span>Vendas da Sala</span>
+                        </h2>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="copySummaryToWhatsApp()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                Resumo
+                            </button>
+                            <button type="button" id="clearAllBtn" onclick="confirmClearAll()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1.5 rounded-xl transition">
+                                Zerar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="salesList" class="space-y-2.5"></div>
+                </section>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ABA 2: FECHAMENTO DE CAIXA (SOMENTE MODO GESTOR)          -->
+            <!-- ========================================================= -->
+            <div id="viewFechamento" class="hidden space-y-5">
+
+                <div class="bg-gradient-to-br from-mare-900 to-mare-800 text-white rounded-3xl p-5 shadow-md space-y-2 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-gold-400/20 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center gap-2 text-gold-300 text-xs font-bold uppercase tracking-wider">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        Fechamento de Caixa • Gestor
+                    </div>
+                    <h2 class="text-lg font-bold leading-snug">Conferência de Saldo Inicial e Final</h2>
+                    <p class="text-xs text-sky-100/90 leading-relaxed">
+                        Informe o <strong>Saldo Inicial</strong> (já presente na conta, sem somar nas vendas registradas) e o <strong>Saldo Final</strong> atual. O sistema compara com as vendas digitais registradas no app (Pix, QR Code, Cartão de Crédito e Cartão de Débito).
+                    </p>
+                </div>
+
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 space-y-4">
+                    <div>
+                        <label for="mpInitialInput" class="block text-xs font-extrabold text-stone-700 uppercase mb-1">
+                            1. Saldo Inicial na Conta
+                        </label>
+                        <p class="text-[11px] text-stone-400 mb-2">Valor pré-existente na conta (não entra na soma de vendas).</p>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-bold text-base">R$</span>
+                            <input type="text" inputmode="numeric" id="mpInitialInput" placeholder="0,00"
+                                class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xl font-black text-stone-900 focus:outline-none focus:border-mare-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-stone-100">
+                        <label for="mpFinalInput" class="block text-xs font-extrabold text-stone-700 uppercase mb-1">
+                            2. Saldo Final Atual na Conta
+                        </label>
+                        <p class="text-[11px] text-stone-400 mb-2">Saldo total exibido agora na conta.</p>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-bold text-base">R$</span>
+                            <input type="text" inputmode="numeric" id="mpFinalInput" placeholder="0,00"
+                                class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xl font-black text-stone-900 focus:outline-none focus:border-mare-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveMpBalances()"
+                        class="w-full py-3.5 rounded-2xl bg-mare-600 hover:bg-mare-700 active:scale-[0.98] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>Salvar Saldos do Fechamento</span>
+                    </button>
+                </section>
+
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 space-y-4">
+                    <h3 class="text-sm font-extrabold text-mare-950 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-gold-600"></i>
+                        Resultado da Conferência
+                    </h3>
+
+                    <div class="bg-stone-50 rounded-2xl p-4 space-y-2.5 border border-stone-200/70">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-stone-500 font-medium">Vendas Digitais no App (Pix, QR, Créd, Déb):</span>
+                            <span id="mpOurSalesDisplay" class="font-extrabold text-mare-700 text-sm">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-stone-500 font-medium">Vendas em Dinheiro no App:</span>
+                            <span id="cashOurSalesDisplay" class="font-bold text-emerald-700 text-sm">R$ 0,00</span>
+                        </div>
+                        <div class="pt-2 border-t border-stone-200 flex justify-between items-center">
+                            <span class="text-xs font-extrabold text-stone-700 uppercase">Total Registrado no App:</span>
+                            <span id="totalOurSalesSummary" class="font-black text-stone-900 text-base">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div id="thirdPartyCard" class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Diferença / Não Registrado no App</span>
+                            <span class="text-[10px] font-bold bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded-full shrink-0">Conta Digital</span>
+                        </div>
+                        <p id="thirdPartySalesDisplay" class="text-3xl font-black text-amber-950 tracking-tight">R$ 0,00</p>
+                        <p id="thirdPartyFormulaHint" class="text-[11px] text-amber-800/85 leading-snug">
+                            Cálculo: Saldo Final − Saldo Inicial − Vendas Digitais Registradas no App
+                        </p>
+                    </div>
+
+                    <button type="button" onclick="copySummaryToWhatsApp()"
+                        class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Copiar Fechamento (WhatsApp)</span>
+                    </button>
+                </section>
+            </div>
+        </main>
+
+        <!-- Toast Flutuante -->
+        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-mare-950 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 z-50 w-max max-w-[90vw] border border-white/10">
+            <i data-lucide="check-circle" class="w-4 h-4 text-gold-400 shrink-0"></i>
+            <span id="toastMessage">Pronto!</span>
+        </div>
+
+        <!-- Modal de Sala Compartilhada -->
+        <div id="roomModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-5 shadow-2xl safe-bottom">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-extrabold text-mare-950 flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-gold-600"></i>
+                        Sala Compartilhada
+                    </h3>
+                    <button type="button" onclick="closeRoomModal()" class="p-2 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <p class="text-sm text-stone-600 leading-relaxed">
+                    Use o mesmo <strong>Código da Sala</strong> para trabalhar na mesma operação. No <strong>Modo Vendedor</strong>, o vendedor vê apenas o que ele próprio lançou.
+                </p>
+
+                <div class="bg-gold-50 border border-gold-200 rounded-2xl p-4 text-center space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold-700 block">Código da Sala Atual</span>
+                    <div id="modalRoomCodeDisplay" class="text-3xl font-black tracking-widest text-mare-950 select-all">------</div>
+                    <button type="button" onclick="copyRoomInvite()" class="w-full py-3 rounded-xl bg-gold-600 hover:bg-gold-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copiar Código e Link
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t border-stone-200 space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Entrar em outra sala:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="joinRoomInput" placeholder="Ex: MARE01" maxlength="12"
+                            class="flex-1 px-4 py-3 rounded-xl bg-stone-100 border border-stone-200 font-bold uppercase text-stone-900 focus:outline-none focus:border-mare-500">
+                        <button type="button" onclick="joinCustomRoom()" class="px-5 py-3 rounded-xl bg-mare-900 text-white font-bold text-sm hover:bg-mare-800 transition">
+                            Entrar
+                        </button>
+                    </div>
+                    <button type="button" onclick="createNewRandomRoom()" class="w-full py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 underline">
+                        Gerar novo código de sala
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Configuração Firebase Firestore (com Fallback Local) -->
+        <div id="firebaseModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4 shadow-2xl safe-bottom max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-extrabold text-mare-950 flex items-center gap-2">
+                        <i data-lucide="cloud" class="w-5 h-5 text-mare-600"></i>
+                        Sincronização Firebase
+                    </h3>
+                    <button type="button" onclick="closeFirebaseModal()" class="p-2 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <p class="text-xs text-stone-600 leading-relaxed">
+                    Sem chaves configuradas, o app funciona em <strong>Modo Local Instantâneo</strong> neste navegador para testes imediatos. Cole um objeto JSON do Firebase para sincronizar via <strong>Firestore</strong> entre aparelhos.
+                </p>
+
+                <div>
+                    <label for="firebaseJsonInput" class="block text-xs font-bold text-stone-600 uppercase mb-1">Configuração Firebase (JSON)</label>
+                    <textarea id="firebaseJsonInput" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
+                        class="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs font-mono text-stone-800 focus:outline-none focus:border-mare-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="useLocalFallbackMode()" class="py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition">
+                        Usar Modo Local
+                    </button>
+                    <button type="button" onclick="applyFirebaseConfigFromModal()" class="py-3 rounded-xl bg-mare-900 hover:bg-mare-800 text-white font-bold text-xs transition">
+                        Conectar Firestore
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Confirmação -->
+        <div id="confirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div class="text-center space-y-1">
+                    <h3 id="confirmTitle" class="text-lg font-bold text-stone-900">Confirmar ação</h3>
+                    <p id="confirmMessage" class="text-sm text-stone-500">Tem certeza que deseja continuar?</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button type="button" onclick="closeConfirmModal()" class="py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition">
+                        Cancelar
+                    </button>
+                    <button type="button" id="confirmActionBtn" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+                        Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Lógica Completa: Firestore + Fallback Local + Perfis Gestor/Vendedor + Trava por URL -->
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mare-de-biju-app';
+        const envFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudActive = false;
+        let unsubscribeSales = null;
+        let unsubscribeConfig = null;
+
+        const memoryRooms = {};
+        let currentRoomCode = '';
+        let roleMode = 'GESTOR'; // 'GESTOR' | 'VENDEDOR'
+        let isRoleLockedByUrl = false;
+        let selectedProduct = 'COLAR';
+        let selectedPayment = 'PIX';
+        let currentQuantity = 1;
+        let currentPriceCents = 0;
+        let allRoomSales = [];
+        let mpInitialCents = 0;
+        let mpFinalCents = 0;
+
+        lucide.createIcons();
+
+        function ensureMemoryRoom(roomCode) {
+            if (!memoryRooms[roomCode]) {
+                memoryRooms[roomCode] = {
+                    sales: [],
+                    mpInitialCents: 0,
+                    mpFinalCents: 0
+                };
+            }
+            return memoryRooms[roomCode];
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'MARE';
+            for (let i = 0; i < 3; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function initRoomAndRoleFromUrl() {
+            let roomFromUrl = '';
+            let sellerFromUrl = '';
+            let gestorFromUrl = '';
+
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                roomFromUrl = (urlParams.get('sala') || '').trim();
+                sellerFromUrl = (urlParams.get('vendedor') || '').trim();
+                gestorFromUrl = (urlParams.get('gestor') || '').trim();
+            } catch (e) {
+                // Ignorado em ambientes restritos
+            }
+
+            if (roomFromUrl.length >= 3) {
+                currentRoomCode = roomFromUrl.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            } else {
+                const savedRoom = localStorage.getItem('mare_saved_room');
+                currentRoomCode = savedRoom || 'MARE01';
+            }
+
+            localStorage.setItem('mare_saved_room', currentRoomCode);
+            updateRoomDisplay();
+
+            const sellerInput = document.getElementById('sellerNameInput');
+            const savedSeller = localStorage.getItem('mare_saved_seller') || 'Alex';
+            sellerInput.value = savedSeller;
+
+            if (sellerFromUrl) {
+                isRoleLockedByUrl = true;
+                sellerInput.value = sellerFromUrl;
+                sellerInput.disabled = true;
+                sellerInput.classList.add('text-mare-900', 'cursor-not-allowed');
+                localStorage.setItem('mare_saved_seller', sellerFromUrl);
+                document.getElementById('roleSelectorBox').classList.add('hidden');
+                document.getElementById('lockedRoleBanner').classList.remove('hidden');
+                document.getElementById('lockedRoleText').textContent = `Vendedor (${sellerFromUrl})`;
+                window.setRoleMode('VENDEDOR', true);
+            } else if (gestorFromUrl === '1') {
+                isRoleLockedByUrl = true;
+                document.getElementById('roleSelectorBox').classList.add('hidden');
+                document.getElementById('lockedRoleBanner').classList.remove('hidden');
+                document.getElementById('lockedRoleText').textContent = 'Gestor';
+                window.setRoleMode('GESTOR', true);
+            } else {
+                const savedRole = localStorage.getItem('mare_saved_role') === 'VENDEDOR' ? 'VENDEDOR' : 'GESTOR';
+                window.setRoleMode(savedRole, true);
+            }
+
+            lucide.createIcons();
+        }
+
+        function updateRoomDisplay() {
+            document.getElementById('headerRoomCode').textContent = currentRoomCode;
+            document.getElementById('modalRoomCodeDisplay').textContent = currentRoomCode;
+            try {
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('sala', currentRoomCode);
+                window.history.replaceState({}, '', newUrl);
+            } catch (e) {
+                // Ignorado em ambientes restritos
+            }
+        }
+
+        function setConnectionBadge(mode, text) {
+            const dot = document.getElementById('connectionDot');
+            const label = document.getElementById('syncModeLabel');
+            label.textContent = text;
+            dot.classList.remove('bg-amber-400', 'bg-emerald-400', 'bg-rose-500', 'animate-pulse');
+
+            if (mode === 'cloud') {
+                dot.classList.add('bg-emerald-400');
+            } else if (mode === 'error') {
+                dot.classList.add('bg-rose-500');
+            } else {
+                dot.classList.add('bg-amber-400');
+            }
+        }
+
+        async function connectToFirestore(configObj) {
+            if (!configObj || !configObj.apiKey || !configObj.projectId) {
+                throw new Error("Configuração Firebase incompleta.");
+            }
+
+            if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
+            if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
+
+            for (const existingApp of getApps()) {
+                await deleteApp(existingApp);
+            }
+
+            const app = initializeApp(configObj);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                currentUser = cred.user;
+            } else {
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+            }
+
+            isCloudActive = true;
+            setConnectionBadge('cloud', 'Cloud');
+            subscribeRoomData(currentRoomCode);
+        }
+
+        function activateLocalFallback(notify = false) {
+            if (unsubscribeSales) { unsubscribeSales(); unsubscribeSales = null; }
+            if (unsubscribeConfig) { unsubscribeConfig(); unsubscribeConfig = null; }
+            isCloudActive = false;
+            db = null;
+            auth = null;
+            currentUser = null;
+            setConnectionBadge('local', 'Local');
+            subscribeRoomData(currentRoomCode);
+            if (notify) {
+                showToast("Modo Local ativado para testes imediatos.");
+            }
+        }
+
+        function subscribeRoomData(roomCode) {
+            if (isCloudActive && db && currentUser) {
+                const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${roomCode}`);
+                unsubscribeSales = onSnapshot(salesColRef, (snapshot) => {
+                    const items = [];
+                    snapshot.forEach((docSnap) => {
+                        items.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    allRoomSales = items;
+                    refreshDashboard();
+                }, (error) => {
+                    console.error("Erro Firestore vendas:", error);
+                    setConnectionBadge('error', 'Erro');
+                    showToast("Erro na leitura do Firestore.");
+                });
+
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `config_${roomCode}`, 'mp_saldos');
+                unsubscribeConfig = onSnapshot(configDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        mpInitialCents = Number(data.initialCents) || 0;
+                        mpFinalCents = Number(data.finalCents) || 0;
+                    } else {
+                        mpInitialCents = 0;
+                        mpFinalCents = 0;
+                    }
+                    syncMpInputsFromState();
+                    calculateMpClosure();
+                }, (error) => {
+                    console.error("Erro Firestore saldos:", error);
+                });
+            } else {
+                const roomData = ensureMemoryRoom(roomCode);
+                allRoomSales = [...roomData.sales].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                mpInitialCents = roomData.mpInitialCents || 0;
+                mpFinalCents = roomData.mpFinalCents || 0;
+                syncMpInputsFromState();
+                refreshDashboard();
+            }
+        }
+
+        async function initApp() {
+            initRoomAndRoleFromUrl();
+            if (envFirebaseConfig && envFirebaseConfig.apiKey && envFirebaseConfig.projectId) {
+                try {
+                    await connectToFirestore(envFirebaseConfig);
+                    return;
+                } catch (e) {
+                    console.warn("Fallback local acionado:", e);
+                }
+            }
+            activateLocalFallback(false);
+        }
+
+        // --- Perfis: Gestor vs Vendedor ---
+        function normalizeName(name) {
+            return (name || '').trim().toLowerCase();
+        }
+
+        function getActiveSellerName() {
+            const raw = document.getElementById('sellerNameInput').value.trim();
+            return raw || 'Vendedor';
+        }
+
+        function getVisibleSales() {
+            if (roleMode === 'GESTOR') {
+                return allRoomSales;
+            }
+            const target = normalizeName(getActiveSellerName());
+            return allRoomSales.filter(sale => normalizeName(sale.seller) === target);
+        }
+
+        window.setRoleMode = function(newRole, silent = false) {
+            roleMode = newRole;
+            if (!isRoleLockedByUrl) {
+                localStorage.setItem('mare_saved_role', newRole);
+            }
+
+            const btnGestor = document.getElementById('roleBtnGestor');
+            const btnVendedor = document.getElementById('roleBtnVendedor');
+            const tabsContainer = document.getElementById('tabsContainer');
+            const sellerNotice = document.getElementById('sellerScopeNotice');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const listHeadingSpan = document.querySelector('#salesListHeading span');
+
+            if (newRole === 'GESTOR') {
+                btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-white text-mare-950 shadow-sm transition';
+                btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
+                tabsContainer.classList.remove('hidden');
+                sellerNotice.classList.add('hidden');
+                clearAllBtn.classList.remove('hidden');
+                listHeadingSpan.textContent = 'Vendas da Sala (Todos)';
+                document.getElementById('summaryTitleLabel').textContent = 'Total Vendido (Todos)';
+            } else {
+                btnVendedor.className = 'py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
+                btnGestor.className = 'py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-200 hover:text-white transition';
+                window.switchTab('vendas');
+                tabsContainer.classList.add('hidden');
+                sellerNotice.classList.remove('hidden');
+                clearAllBtn.classList.add('hidden');
+                listHeadingSpan.textContent = 'Minhas Vendas';
+                document.getElementById('summaryTitleLabel').textContent = `Minhas Vendas (${getActiveSellerName()})`;
+            }
+
+            updateActiveSellerScopeLabel();
+            if (!silent) {
+                refreshDashboard();
+            }
+        };
+
+        function updateActiveSellerScopeLabel() {
+            const labelEl = document.getElementById('activeSellerScopeName');
+            if (labelEl) {
+                labelEl.textContent = getActiveSellerName();
+            }
+            if (roleMode === 'VENDEDOR') {
+                document.getElementById('summaryTitleLabel').textContent = `Minhas Vendas (${getActiveSellerName()})`;
+            }
+        }
+
+        document.getElementById('sellerNameInput').addEventListener('input', (e) => {
+            if (!isRoleLockedByUrl) {
+                localStorage.setItem('mare_saved_seller', e.target.value);
+            }
+            updateActiveSellerScopeLabel();
+            if (roleMode === 'VENDEDOR') {
+                refreshDashboard();
+            }
         });
-      } else {
-        vendas = JSON.parse(localStorage.getItem("mare_vendas_" + sala) || "[]");
-        renderTela();
-      }
-    }
 
-    function aplicarParametrosUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const vendedorParam = (params.get("vendedor") || "").trim();
-      const gestorParam = params.get("gestor");
+        window.switchTab = function(tabName) {
+            if (tabName === 'fechamento' && roleMode !== 'GESTOR') {
+                showToast("Fechamento disponível apenas no Modo Gestor.");
+                return;
+            }
+            const viewVendas = document.getElementById('viewVendas');
+            const viewFechamento = document.getElementById('viewFechamento');
+            const btnVendas = document.getElementById('tabBtnVendas');
+            const btnFechamento = document.getElementById('tabBtnFechamento');
 
-      if (vendedorParam) {
-        bloqueadoPorUrl = true;
-        perfil = "vendedor";
-        nomeVendedor = vendedorParam;
-        localStorage.setItem("mare_perfil", perfil);
-        localStorage.setItem("mare_vendedor", nomeVendedor);
-        document.getElementById("barraPerfil").classList.add("hidden");
-        document.getElementById("badgeTravado").classList.remove("hidden");
-        document.getElementById("textoPerfilTravado").textContent = `Vendedor (${nomeVendedor})`;
-      } else if (gestorParam === "1") {
-        bloqueadoPorUrl = true;
-        perfil = "gestor";
-        localStorage.setItem("mare_perfil", perfil);
-        document.getElementById("barraPerfil").classList.add("hidden");
-        document.getElementById("badgeTravado").classList.remove("hidden");
-        document.getElementById("textoPerfilTravado").textContent = "Gestor";
-      }
-    }
+            if (tabName === 'vendas') {
+                viewVendas.classList.remove('hidden');
+                viewFechamento.classList.add('hidden');
+                btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
+                btnFechamento.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
+            } else {
+                viewVendas.classList.add('hidden');
+                viewFechamento.classList.remove('hidden');
+                btnFechamento.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-gold-400 text-mare-950 shadow-sm transition';
+                btnVendas.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-sky-100 hover:text-white transition';
+                calculateMpClosure();
+            }
+        };
 
-    // Boot
-    const cfgRaw = localStorage.getItem("mare_firebase_cfg");
-    if (cfgRaw) {
-      try {
-        const app = initializeApp(JSON.parse(cfgRaw));
-        db = getFirestore(app);
-        document.getElementById("statusSync").textContent = "Conectado ao Firebase Firestore";
-      } catch (e) {
-        document.getElementById("statusSync").textContent = "Erro na config do Firebase (Modo Local)";
-      }
-    }
+        // --- Produtos e Pagamentos ---
+        function isDigitalPayment(method) {
+            return (method || 'PIX').toUpperCase() !== 'DINHEIRO';
+        }
 
-    aplicarParametrosUrl();
-    renderBotoes();
-    atualizarVisibilidadePerfil();
-    iniciarDados();
-  </script>
+        window.selectProduct = function(product) {
+            selectedProduct = product;
+            const buttons = document.querySelectorAll('.product-btn');
+            buttons.forEach(btn => {
+                const isTarget = btn.getAttribute('data-product') === product;
+                const icon = btn.querySelector('svg');
+                if (isTarget) {
+                    btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-gold-500 bg-gold-50 text-gold-900 transition active:scale-95';
+                    if (icon) {
+                        icon.classList.remove('text-stone-500');
+                        icon.classList.add('text-gold-600');
+                    }
+                } else {
+                    btn.className = 'product-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 hover:border-gold-300 transition active:scale-95';
+                    if (icon) {
+                        icon.classList.add('text-stone-500');
+                        icon.classList.remove('text-gold-600');
+                    }
+                }
+            });
+
+            const customContainer = document.getElementById('customProductContainer');
+            if (product === 'OUTRO') {
+                customContainer.classList.remove('hidden');
+                document.getElementById('customProductName').focus();
+            } else {
+                customContainer.classList.add('hidden');
+            }
+        };
+
+        window.selectPaymentMethod = function(method) {
+            selectedPayment = method;
+            const buttons = document.querySelectorAll('.payment-btn');
+            const badge = document.getElementById('paymentDestinationBadge');
+
+            if (method === 'DINHEIRO') {
+                badge.textContent = 'Espécie';
+                badge.className = 'text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full';
+            } else {
+                badge.textContent = 'Pagamento Digital';
+                badge.className = 'text-[10px] font-bold text-mare-700 bg-mare-50 px-2 py-0.5 rounded-full';
+            }
+
+            buttons.forEach(btn => {
+                const btnMethod = btn.getAttribute('data-payment');
+                const isTarget = btnMethod === method;
+                const isCashBtn = btnMethod === 'DINHEIRO';
+                const icon = btn.querySelector('svg');
+
+                if (isTarget) {
+                    if (isCashBtn) {
+                        btn.className = 'payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs transition active:scale-95';
+                        if (icon) { icon.classList.remove('text-stone-500'); icon.classList.add('text-emerald-600'); }
+                    } else {
+                        btn.className = 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-mare-500 bg-mare-50 text-mare-900 font-bold text-xs transition active:scale-95';
+                        if (icon) { icon.classList.remove('text-stone-500'); icon.classList.add('text-mare-600'); }
+                    }
+                } else {
+                    btn.className = isCashBtn
+                        ? 'payment-btn col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95'
+                        : 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-stone-200 bg-stone-50/50 text-stone-600 font-bold text-xs transition active:scale-95';
+                    if (icon) { icon.classList.remove('text-mare-600', 'text-emerald-600'); icon.classList.add('text-stone-500'); }
+                }
+            });
+        };
+
+        // --- Formatação e Quantidade ---
+        function formatCurrency(val) {
+            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatCompactCurrency(val) {
+            const num = Number(val || 0);
+            if (num === 0) return 'R$ 0';
+            if (Number.isInteger(num)) return `R$ ${num.toLocaleString('pt-BR')}`;
+            return formatCurrency(num);
+        }
+
+        function formatCentsToInputString(cents) {
+            if (!cents || cents <= 0) return '';
+            const reais = (cents / 100).toFixed(2).replace('.', ',');
+            const parts = reais.split(',');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return parts.join(',');
+        }
+
+        const priceInput = document.getElementById('priceInput');
+        priceInput.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/\D/g, '');
+            currentPriceCents = digits ? parseInt(digits, 10) : 0;
+            e.target.value = formatCentsToInputString(currentPriceCents);
+            updateSubmitButtonLabel();
+        });
+
+        window.setQuickPrice = function(cents) {
+            currentPriceCents = cents;
+            priceInput.value = formatCentsToInputString(currentPriceCents);
+            updateSubmitButtonLabel();
+        };
+
+        window.changeQuantity = function(delta) {
+            const next = currentQuantity + delta;
+            if (next >= 1 && next <= 999) {
+                currentQuantity = next;
+                document.getElementById('quantityDisplay').textContent = currentQuantity;
+                updateSubmitButtonLabel();
+            }
+        };
+
+        function updateSubmitButtonLabel() {
+            const btnText = document.getElementById('submitBtnText');
+            if (currentPriceCents > 0) {
+                const total = (currentPriceCents / 100) * currentQuantity;
+                btnText.textContent = `Registrar Venda • ${formatCurrency(total)}`;
+            } else {
+                btnText.textContent = 'Registrar Venda';
+            }
+        }
+
+        // --- Saldos de Fechamento (Gestor) ---
+        const mpInitialInput = document.getElementById('mpInitialInput');
+        const mpFinalInput = document.getElementById('mpFinalInput');
+
+        mpInitialInput.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/\D/g, '');
+            mpInitialCents = digits ? parseInt(digits, 10) : 0;
+            e.target.value = formatCentsToInputString(mpInitialCents);
+            calculateMpClosure();
+        });
+
+        mpFinalInput.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/\D/g, '');
+            mpFinalCents = digits ? parseInt(digits, 10) : 0;
+            e.target.value = formatCentsToInputString(mpFinalCents);
+            calculateMpClosure();
+        });
+
+        function syncMpInputsFromState() {
+            if (document.activeElement !== mpInitialInput) {
+                mpInitialInput.value = formatCentsToInputString(mpInitialCents);
+            }
+            if (document.activeElement !== mpFinalInput) {
+                mpFinalInput.value = formatCentsToInputString(mpFinalCents);
+            }
+        }
+
+        window.saveMpBalances = async function() {
+            if (roleMode !== 'GESTOR') return;
+
+            if (isCloudActive && db && currentUser) {
+                try {
+                    const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `config_${currentRoomCode}`, 'mp_saldos');
+                    await setDoc(configDocRef, {
+                        initialCents: mpInitialCents,
+                        finalCents: mpFinalCents,
+                        updatedAt: Date.now()
+                    });
+                    calculateMpClosure();
+                    showToast("Saldos salvos no Firestore!");
+                } catch (err) {
+                    console.error("Erro ao salvar saldos:", err);
+                    showToast("Erro ao salvar saldos.");
+                }
+            } else {
+                const roomData = ensureMemoryRoom(currentRoomCode);
+                roomData.mpInitialCents = mpInitialCents;
+                roomData.mpFinalCents = mpFinalCents;
+                calculateMpClosure();
+                showToast("Saldos salvos no modo local!");
+            }
+        };
+
+        function calculateMpClosure() {
+            if (roleMode !== 'GESTOR') return;
+
+            let digitalTotal = 0;
+            let cashTotal = 0;
+
+            allRoomSales.forEach(item => {
+                const val = Number(item.totalPrice) || 0;
+                const method = (item.paymentMethod || 'PIX').toUpperCase();
+                if (isDigitalPayment(method)) {
+                    digitalTotal += val;
+                } else {
+                    cashTotal += val;
+                }
+            });
+
+            const grandTotal = digitalTotal + cashTotal;
+            const initialReais = mpInitialCents / 100;
+            const finalReais = mpFinalCents / 100;
+
+            document.getElementById('mpOurSalesDisplay').textContent = formatCurrency(digitalTotal);
+            document.getElementById('cashOurSalesDisplay').textContent = formatCurrency(cashTotal);
+            document.getElementById('totalOurSalesSummary').textContent = formatCurrency(grandTotal);
+
+            const thirdPartyCard = document.getElementById('thirdPartyCard');
+            const thirdPartyDisplay = document.getElementById('thirdPartySalesDisplay');
+            const thirdPartyHint = document.getElementById('thirdPartyFormulaHint');
+
+            if (mpFinalCents === 0 && mpInitialCents === 0) {
+                thirdPartyDisplay.textContent = "R$ 0,00";
+                thirdPartyHint.textContent = "Preencha Saldo Inicial e Saldo Final para calcular a diferença.";
+                thirdPartyCard.className = "bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5";
+                thirdPartyDisplay.className = "text-3xl font-black text-amber-950 tracking-tight";
+                return;
+            }
+
+            const diff = Number((finalReais - initialReais - digitalTotal).toFixed(2));
+            if (diff < -0.009) {
+                thirdPartyDisplay.textContent = formatCurrency(diff);
+                thirdPartyHint.textContent = "Saldo final menor que (Saldo Inicial + Vendas Digitais no app).";
+                thirdPartyCard.className = "bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-1.5";
+                thirdPartyDisplay.className = "text-3xl font-black text-rose-700 tracking-tight";
+            } else {
+                thirdPartyDisplay.textContent = formatCurrency(Math.max(0, diff));
+                thirdPartyHint.textContent = `Cálculo: ${formatCurrency(finalReais)} − ${formatCurrency(initialReais)} − ${formatCurrency(digitalTotal)}`;
+                thirdPartyCard.className = "bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5";
+                thirdPartyDisplay.className = "text-3xl font-black text-amber-950 tracking-tight";
+            }
+        }
+
+        // --- Registrar Venda ---
+        window.addSale = async function() {
+            if (currentPriceCents <= 0) {
+                showToast("Digite o valor do produto!");
+                priceInput.focus();
+                return;
+            }
+
+            let finalProductName = selectedProduct;
+            const category = selectedProduct;
+
+            if (selectedProduct === 'OUTRO') {
+                const customVal = document.getElementById('customProductName').value.trim().toUpperCase();
+                finalProductName = customVal || 'OUTRO';
+            }
+
+            const sellerName = getActiveSellerName();
+            const unitPrice = currentPriceCents / 100;
+            const totalPrice = Number((unitPrice * currentQuantity).toFixed(2));
+
+            const salePayload = {
+                product: finalProductName,
+                category: category,
+                paymentMethod: selectedPayment,
+                unitPrice: unitPrice,
+                quantity: currentQuantity,
+                totalPrice: totalPrice,
+                seller: sellerName,
+                createdAt: Date.now()
+            };
+
+            const submitBtn = document.getElementById('submitSaleBtn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            try {
+                if (isCloudActive && db && currentUser) {
+                    const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
+                    await addDoc(salesColRef, salePayload);
+                } else {
+                    const roomData = ensureMemoryRoom(currentRoomCode);
+                    roomData.sales.unshift({
+                        id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        ...salePayload
+                    });
+                    allRoomSales = [...roomData.sales];
+                    refreshDashboard();
+                }
+
+                currentPriceCents = 0;
+                currentQuantity = 1;
+                priceInput.value = '';
+                document.getElementById('quantityDisplay').textContent = '1';
+                if (selectedProduct === 'OUTRO') {
+                    document.getElementById('customProductName').value = '';
+                }
+                updateSubmitButtonLabel();
+                showToast(`+${formatCurrency(totalPrice)} (${finalProductName}) registrado!`);
+            } catch (err) {
+                console.error("Erro ao adicionar venda:", err);
+                showToast("Erro ao salvar venda.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70');
+            }
+        };
+
+        // --- Atualizar Totais e Lista ---
+        function refreshDashboard() {
+            const visibleSales = getVisibleSales();
+
+            let totalRevenue = 0;
+            let totalItems = 0;
+            let digitalTotal = 0;
+            let cashTotal = 0;
+
+            const prodStats = {
+                'COLAR': { qty: 0, val: 0 },
+                'COLAR DE BÚZIO': { qty: 0, val: 0 },
+                'PULSEIRA': { qty: 0, val: 0 },
+                'TORNOZELEIRA': { qty: 0, val: 0 },
+                'TORNOZELEIRA PANO': { qty: 0, val: 0 }
+            };
+
+            const payStats = {
+                'PIX': 0,
+                'QR CODE': 0,
+                'CARTÃO DE CRÉDITO': 0,
+                'CARTÃO DE DÉBITO': 0,
+                'DINHEIRO': 0
+            };
+
+            visibleSales.forEach(item => {
+                const itemTotal = Number(item.totalPrice) || 0;
+                const itemQty = Number(item.quantity) || 1;
+                totalRevenue += itemTotal;
+                totalItems += itemQty;
+
+                const cat = (item.category || item.product || '').toUpperCase();
+                if (prodStats[cat]) {
+                    prodStats[cat].qty += itemQty;
+                    prodStats[cat].val += itemTotal;
+                }
+
+                const method = (item.paymentMethod || 'PIX').toUpperCase();
+                if (isDigitalPayment(method)) {
+                    digitalTotal += itemTotal;
+                } else {
+                    cashTotal += itemTotal;
+                }
+
+                if (payStats[method] !== undefined) {
+                    payStats[method] += itemTotal;
+                }
+            });
+
+            document.getElementById('totalRevenueDisplay').textContent = formatCurrency(totalRevenue);
+            document.getElementById('totalItemsDisplay').textContent = totalItems;
+            document.getElementById('headerDigitalTotal').textContent = formatCurrency(digitalTotal);
+            document.getElementById('headerCashTotal').textContent = formatCurrency(cashTotal);
+
+            document.getElementById('qtyColar').textContent = prodStats['COLAR'].qty;
+            document.getElementById('valColar').textContent = formatCompactCurrency(prodStats['COLAR'].val);
+
+            document.getElementById('qtyBuzio').textContent = prodStats['COLAR DE BÚZIO'].qty;
+            document.getElementById('valBuzio').textContent = formatCompactCurrency(prodStats['COLAR DE BÚZIO'].val);
+
+            document.getElementById('qtyPulseira').textContent = prodStats['PULSEIRA'].qty;
+            document.getElementById('valPulseira').textContent = formatCompactCurrency(prodStats['PULSEIRA'].val);
+
+            document.getElementById('qtyTornozeleira').textContent = prodStats['TORNOZELEIRA'].qty;
+            document.getElementById('valTornozeleira').textContent = formatCompactCurrency(prodStats['TORNOZELEIRA'].val);
+
+            document.getElementById('qtyTornozeleiraPano').textContent = prodStats['TORNOZELEIRA PANO'].qty;
+            document.getElementById('valTornozeleiraPano').textContent = formatCompactCurrency(prodStats['TORNOZELEIRA PANO'].val);
+
+            document.getElementById('paySumPix').textContent = formatCurrency(payStats['PIX']);
+            document.getElementById('paySumQr').textContent = formatCurrency(payStats['QR CODE']);
+            document.getElementById('paySumCredito').textContent = formatCurrency(payStats['CARTÃO DE CRÉDITO']);
+            document.getElementById('paySumDebito').textContent = formatCurrency(payStats['CARTÃO DE DÉBITO']);
+            document.getElementById('paySumDinheiro').textContent = formatCurrency(payStats['DINHEIRO']);
+
+            renderSalesList(visibleSales);
+            calculateMpClosure();
+        }
+
+        function renderSalesList(sales) {
+            const listEl = document.getElementById('salesList');
+            if (!sales || sales.length === 0) {
+                const emptyText = roleMode === 'VENDEDOR'
+                    ? `Nenhuma venda registrada para "${getActiveSellerName()}" ainda.`
+                    : 'Nenhuma venda registrada nesta sala ainda.';
+                listEl.innerHTML = `
+                    <div class="text-center py-9 px-4 bg-white rounded-3xl border border-dashed border-stone-300">
+                        <div class="w-11 h-11 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto mb-2.5">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-sm font-bold text-stone-700">${escapeHtml(emptyText)}</p>
+                        <p class="text-xs text-stone-400 mt-1">Selecione um produto acima para lançar uma venda.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            listEl.innerHTML = sales.map(sale => {
+                const dateObj = sale.createdAt ? new Date(sale.createdAt) : new Date();
+                const timeStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const method = (sale.paymentMethod || 'PIX').toUpperCase();
+                const isCash = method === 'DINHEIRO';
+
+                const payTag = isCash
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Dinheiro</span>`
+                    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-mare-100 text-mare-800">${escapeHtml(method)}</span>`;
+
+                return `
+                    <div class="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gold-100 text-gold-900 font-extrabold text-sm flex items-center justify-center shrink-0">
+                                ${Number(sale.quantity) || 1}x
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <p class="font-bold text-stone-800 text-sm truncate">${escapeHtml(sale.product)}</p>
+                                    ${payTag}
+                                </div>
+                                <p class="text-[11px] text-stone-400 flex items-center gap-1.5 mt-0.5">
+                                    <span>${timeStr}</span>
+                                    <span>•</span>
+                                    <span class="font-medium text-stone-500 truncate">${escapeHtml(sale.seller || 'Vendedor')}</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right">
+                                <span class="font-extrabold text-stone-900 text-sm block">${formatCurrency(sale.totalPrice)}</span>
+                                ${(Number(sale.quantity) || 1) > 1 ? `<span class="text-[10px] text-stone-400 block">${formatCurrency(sale.unitPrice)} un.</span>` : ''}
+                            </div>
+                            <button type="button" onclick="confirmDeleteSale('${sale.id}', '${escapeHtml(sale.product)}')" class="p-2 text-stone-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Excluir">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, "&")
+                .replace(/</g, "<")
+                .replace(/>/g, ">")
+                .replace(/"/g, """)
+                .replace(/'/g, "'");
+        }
+
+        // --- Exclusão e Limpeza ---
+        window.confirmDeleteSale = function(saleId, productName) {
+            openConfirmModal(
+                "Excluir venda?",
+                `Remover "${productName}" da contagem?`,
+                async () => {
+                    try {
+                        if (isCloudActive && db && currentUser) {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, saleId));
+                        } else {
+                            const roomData = ensureMemoryRoom(currentRoomCode);
+                            roomData.sales = roomData.sales.filter(s => s.id !== saleId);
+                            allRoomSales = [...roomData.sales];
+                            refreshDashboard();
+                        }
+                        showToast("Venda removida.");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Erro ao excluir venda.");
+                    }
+                }
+            );
+        };
+
+        window.confirmClearAll = function() {
+            if (roleMode !== 'GESTOR') return;
+            if (allRoomSales.length === 0) {
+                showToast("Já não há vendas nesta sala.");
+                return;
+            }
+            openConfirmModal(
+                "Zerar vendas da sala?",
+                "Isso removerá todas as vendas lançadas nesta sala.",
+                async () => {
+                    try {
+                        if (isCloudActive && db && currentUser) {
+                            const salesColRef = collection(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`);
+                            const snap = await getDocs(salesColRef);
+                            const jobs = [];
+                            snap.forEach(d => jobs.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `vendas_${currentRoomCode}`, d.id))));
+                            await Promise.all(jobs);
+                        } else {
+                            const roomData = ensureMemoryRoom(currentRoomCode);
+                            roomData.sales = [];
+                            allRoomSales = [];
+                            refreshDashboard();
+                        }
+                        showToast("Vendas zeradas.");
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Erro ao zerar vendas.");
+                    }
+                }
+            );
+        };
+
+        // --- Resumo WhatsApp ---
+        window.copySummaryToWhatsApp = function() {
+            const targetSales = getVisibleSales();
+            if (targetSales.length === 0 && (roleMode !== 'GESTOR' || mpFinalCents === 0)) {
+                showToast("Nenhuma venda para gerar resumo.");
+                return;
+            }
+
+            let total = 0;
+            let totalQty = 0;
+            let digitalTotal = 0;
+
+            const prodSummary = {
+                'COLAR': { qty: 0, val: 0 },
+                'COLAR DE BÚZIO': { qty: 0, val: 0 },
+                'PULSEIRA': { qty: 0, val: 0 },
+                'TORNOZELEIRA': { qty: 0, val: 0 },
+                'TORNOZELEIRA PANO': { qty: 0, val: 0 },
+                'OUTRO': { qty: 0, val: 0 }
+            };
+
+            const paySummary = {
+                'PIX': 0,
+                'QR CODE': 0,
+                'CARTÃO DE CRÉDITO': 0,
+                'CARTÃO DE DÉBITO': 0,
+                'DINHEIRO': 0
+            };
+
+            targetSales.forEach(s => {
+                const val = Number(s.totalPrice) || 0;
+                const qty = Number(s.quantity) || 1;
+                total += val;
+                totalQty += qty;
+
+                const method = (s.paymentMethod || 'PIX').toUpperCase();
+                if (isDigitalPayment(method)) digitalTotal += val;
+                if (paySummary[method] !== undefined) paySummary[method] += val;
+
+                const cat = (s.category || 'OUTRO').toUpperCase();
+                if (prodSummary[cat]) {
+                    prodSummary[cat].qty += qty;
+                    prodSummary[cat].val += val;
+                } else {
+                    prodSummary['OUTRO'].qty += qty;
+                    prodSummary['OUTRO'].val += val;
+                }
+            });
+
+            const today = new Date().toLocaleDateString('pt-BR');
+            const escopoTexto = roleMode === 'VENDEDOR' ? `Vendedor: *${getActiveSellerName()}*` : `Visão: *Gestor (Todos)*`;
+
+            let text = `🐚 *MARÉ DE BIJU — RESUMO (${today})* 🐚\n`;
+            text += `Sala: *${currentRoomCode}* | ${escopoTexto}\n\n`;
+            text += `*PRODUTOS:*\n`;
+            text += `• Colar: ${prodSummary['COLAR'].qty} — ${formatCurrency(prodSummary['COLAR'].val)}\n`;
+            text += `• Colar de Búzio: ${prodSummary['COLAR DE BÚZIO'].qty} — ${formatCurrency(prodSummary['COLAR DE BÚZIO'].val)}\n`;
+            text += `• Pulseira: ${prodSummary['PULSEIRA'].qty} — ${formatCurrency(prodSummary['PULSEIRA'].val)}\n`;
+            text += `• Tornozeleira: ${prodSummary['TORNOZELEIRA'].qty} — ${formatCurrency(prodSummary['TORNOZELEIRA'].val)}\n`;
+            text += `• Tornozeleira Pano: ${prodSummary['TORNOZELEIRA PANO'].qty} — ${formatCurrency(prodSummary['TORNOZELEIRA PANO'].val)}\n`;
+            if (prodSummary['OUTRO'].qty > 0) {
+                text += `• Outro: ${prodSummary['OUTRO'].qty} — ${formatCurrency(prodSummary['OUTRO'].val)}\n`;
+            }
+
+            text += `\n*PAGAMENTOS:*\n`;
+            text += `• Pix: ${formatCurrency(paySummary['PIX'])}\n`;
+            text += `• QR Code: ${formatCurrency(paySummary['QR CODE'])}\n`;
+            text += `• Cartão de Crédito: ${formatCurrency(paySummary['CARTÃO DE CRÉDITO'])}\n`;
+            text += `• Cartão de Débito: ${formatCurrency(paySummary['CARTÃO DE DÉBITO'])}\n`;
+            text += `• Dinheiro: ${formatCurrency(paySummary['DINHEIRO'])}\n`;
+
+            text += `\n📦 *Peças:* ${totalQty}\n`;
+            text += `💰 *TOTAL: ${formatCurrency(total)}*`;
+
+            if (roleMode === 'GESTOR' && (mpFinalCents > 0 || mpInitialCents > 0)) {
+                const initialReais = mpInitialCents / 100;
+                const finalReais = mpFinalCents / 100;
+                const diff = Math.max(0, Number((finalReais - initialReais - digitalTotal).toFixed(2)));
+                text += `\n\n🏦 *FECHAMENTO*\n`;
+                text += `• Saldo Inicial: ${formatCurrency(initialReais)}\n`;
+                text += `• Saldo Final: ${formatCurrency(finalReais)}\n`;
+                text += `• Diferença: ${formatCurrency(diff)}`;
+            }
+
+            copyTextToClipboard(text, "Resumo copiado para a área de transferência!");
+        };
+
+        // --- Modais ---
+        window.openRoomModal = function() {
+            document.getElementById('roomModal').classList.remove('hidden');
+        };
+
+        window.closeRoomModal = function() {
+            document.getElementById('roomModal').classList.add('hidden');
+        };
+
+        window.copyRoomInvite = function() {
+            const msg = `🐚 *Maré de Biju*\nCódigo da Sala: *${currentRoomCode}*\nLink: ${window.location.href}`;
+            copyTextToClipboard(msg, "Código e link copiados!");
+        };
+
+        window.joinCustomRoom = function() {
+            const input = document.getElementById('joinRoomInput');
+            const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (code.length < 3) {
+                showToast("Digite um código com pelo menos 3 caracteres.");
+                return;
+            }
+            currentRoomCode = code;
+            localStorage.setItem('mare_saved_room', currentRoomCode);
+            updateRoomDisplay();
+            input.value = '';
+            closeRoomModal();
+            subscribeRoomData(currentRoomCode);
+            showToast(`Sala alterada para ${currentRoomCode}.`);
+        };
+
+        window.createNewRandomRoom = function() {
+            currentRoomCode = generateRoomCode();
+            localStorage.setItem('mare_saved_room', currentRoomCode);
+            updateRoomDisplay();
+            closeRoomModal();
+            subscribeRoomData(currentRoomCode);
+            showToast(`Nova sala criada: ${currentRoomCode}`);
+        };
+
+        window.openFirebaseModal = function() {
+            document.getElementById('firebaseModal').classList.remove('hidden');
+        };
+
+        window.closeFirebaseModal = function() {
+            document.getElementById('firebaseModal').classList.add('hidden');
+        };
+
+        window.useLocalFallbackMode = function() {
+            closeFirebaseModal();
+            activateLocalFallback(true);
+        };
+
+        window.applyFirebaseConfigFromModal = async function() {
+            const rawText = document.getElementById('firebaseJsonInput').value.trim();
+            if (!rawText) {
+                showToast("Cole o JSON de configuração do Firebase.");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(rawText);
+                await connectToFirestore(parsed);
+                closeFirebaseModal();
+                showToast("Conectado ao Firebase Firestore!");
+            } catch (err) {
+                console.error(err);
+                showToast("JSON inválido ou erro ao conectar ao Firestore.");
+            }
+        };
+
+        let pendingConfirmCallback = null;
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        };
+
+        document.getElementById('confirmActionBtn').addEventListener('click', async () => {
+            const cb = pendingConfirmCallback;
+            closeConfirmModal();
+            if (cb) await cb();
+        });
+
+        function copyTextToClipboard(text, successMsg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast("Não foi possível copiar.");
+            }
+            document.body.removeChild(ta);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
 </body>
 </html>
