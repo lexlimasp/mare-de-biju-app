@@ -1656,7 +1656,7 @@
                                 '<span class="text-[11px] font-bold text-stone-500">' + (m.role === 'GESTOR' ? 'Gestor' : 'Vendedor') + '</span>' +
                             '</div>' +
                             '<div class="flex items-center gap-1.5 shrink-0">' +
-                                '<button type="button" onclick="window.selectMemberAsActive('' + m.id + '')" class="text-[11px] font-bold bg-mare-50 hover:bg-mare-100 text-mare-900 border border-mare-200 px-2.5 py-1.5 rounded-xl transition">Usar</button>' +
+                                `<button type="button" onclick="window.selectMemberAsActive('${m.id}')" class="text-[11px] font-bold bg-mare-50 hover:bg-mare-100 text-mare-900 border border-mare-200 px-2.5 py-1.5 rounded-xl transition">Usar</button>` +
                                 (teamMembers.length > 1
                                     ? '<button type="button" onclick="window.removeTeamMember('' + m.id + '')" class="p-1.5 text-stone-400 hover:text-rose-600 rounded-xl transition" title="Remover"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>'
                                     : '') +
